@@ -38,7 +38,7 @@ waterwise = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "."]
+pythonpath = ["src", ".", "app"]
 addopts = "-ra -m 'not slow'"
 markers = [
     "slow: runs the small evaluation from start to end (select with -m slow)",

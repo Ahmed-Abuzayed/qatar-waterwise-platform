@@ -22,9 +22,10 @@ from pathlib import Path
 from waterwise.config import PROJECT_ROOT, configure_logging, get_settings
 from waterwise.database.results import store_evaluation
 from waterwise.database.session import session_scope
-from waterwise.evaluation.charts import SavedResults, draw_charts
+from waterwise.evaluation.charts import draw_charts
 from waterwise.evaluation.report import build_report, write_documents
 from waterwise.evaluation.runner import QUICK_PLAN, EvaluationPlan, database_rows, run_evaluation
+from waterwise.evaluation.saved import SavedResults
 from waterwise.service import WaterWise
 
 logger = logging.getLogger("run_evaluation")

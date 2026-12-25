@@ -84,7 +84,7 @@ def initialize_database(
             status="loading",
         )
 
-    step("Looking for leaks and training the models (about 20 to 40 seconds)", 0.30)
+    step("Looking for leaks and training the models (up to a minute)", 0.30)
     frames = split_by_meter(readings)
     artifacts = Artifacts.build(dataset_id, frames)
     artifacts.save(settings.processed_dir / ARTIFACT_FILE)

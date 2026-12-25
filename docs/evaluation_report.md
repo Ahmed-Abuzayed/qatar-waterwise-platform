@@ -4,7 +4,7 @@
 > evidence of savings or accuracy in real buildings.
 
 This file is written by `python scripts/run_evaluation.py`. Do not edit it by hand. The run started on 25 December 2026 and took
-5 minutes with Python 3.13.18, numpy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, scipy 1.18.1. The tables behind it are in
+4 minutes with Python 3.13.18, numpy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, scipy 1.18.1. The tables behind it are in
 [evaluation/results](../evaluation/results).
 
 ## How the evaluation is set up
@@ -31,7 +31,7 @@ record of the true causes. The analysis never reads that record, it is only used
 | Lower district peak with the coordinated plan | 48% | 35% if every building optimizes alone |
 | Less water with the coordinated plan | 5.0% | 1.2% if every building optimizes alone |
 | Price of anarchy | 1.010 | at most 1.015 on 24 days |
-| Simulated reward of the learning agent | 243 QAR per day | 199 for simple rules, 237 for the planner |
+| Simulated reward of the learning agent | 247 QAR per day | 199 for simple rules, 247 for rules with the coordinated plan |
 
 ## 1. Forecasting
 
@@ -402,15 +402,16 @@ The price of anarchy stays between 1.002 ("No conservation target") and 1.057 ("
 learns by trial and error in 6,144,000 simulated days. All policies are then tested on the same 400 unseen
 periods of 60 days. The agent is not connected to any real system.
 
-![Bar chart of the average reward of four policies](../evaluation/charts/learning_policies.png)
+![Bar chart of the average reward of five policies](../evaluation/charts/learning_policies.png)
 
 | Policy | Reward in QAR per day (95% interval) | Water (m3 per day) | Highest peak (m3 per hour) | Days with a dry lawn | Days with a leak | Inspections |
 |---|---:|---:|---:|---:|---:|---:|
 | Fixed schedule | -102 (-108 to -96) | 612 | 58 | 1.5 | 26.1 | 2.0 |
 | Rule-based conservation | 199 (195 to 203) | 592 | 48 | 1.3 | 8.7 | 2.1 |
+| Rules with the coordinated plan | 247 (242 to 251) | 590 | 39 | 12.5 | 5.9 | 2.5 |
 | Greedy water reduction | -2,242 (-2,252 to -2,232) | 506 | 48 | 58.6 | 5.9 | 2.5 |
-| Centralized optimization | 237 (233 to 242) | 591 | 45 | 8.3 | 6.4 | 2.6 |
-| Q-learning | 243 (238 to 248) | 589 | 44 | 14.1 | 5.8 | 2.6 |
+| Centralized optimization | 236 (231 to 240) | 590 | 47 | 15.1 | 6.1 | 2.7 |
+| Q-learning | 247 (242 to 251) | 591 | 44 | 8.3 | 5.0 | 3.1 |
 
 Reward by component, in QAR per day:
 
@@ -418,16 +419,19 @@ Reward by component, in QAR per day:
 |---|---:|---:|---:|---:|---:|---:|
 | Fixed schedule | -34 | -10 | -3 | -12 | -2 | -41 |
 | Rule-based conservation | 84 | 130 | 34 | -36 | -2 | -11 |
+| Rules with the coordinated plan | 98 | 162 | 49 | -35 | -22 | -6 |
 | Greedy water reduction | 599 | 207 | 62 | -15 | -3,090 | -6 |
-| Centralized optimization | 91 | 156 | 46 | -36 | -13 | -7 |
-| Q-learning | 100 | 159 | 47 | -36 | -22 | -6 |
+| Centralized optimization | 97 | 153 | 45 | -37 | -17 | -6 |
+| Q-learning | 93 | 157 | 47 | -39 | -8 | -4 |
 
 ![Line chart of the reward during training](../evaluation/charts/learning_curve.png)
 
-- The agent is about as good as the planner (243 against 237). The planner knows
-  the rules of the simulation, the agent had to find them. With such a small and well understood problem, optimization is
-  the simpler choice.
-- 5 training runs with different random numbers end between 242 and 244 QAR per day. The table shows the first one.
+- The agent is about as good as the rules with the coordinated plan (247 against 247). The agent found the
+  coordinated schedule by itself, but this problem does not need reinforcement learning: a short rule is easier to
+  check and to explain.
+- The agent is better than centralized optimization (247 against 236). That planner calculates with the
+  average result of random actions in each rough situation, so it is a reference and not an upper limit.
+- 5 training runs with different random numbers end between 246 and 247 QAR per day. The table shows the first one.
 - Saving water at any price is the worst policy (-2,242). It lets the lawn dry out.
 - The fixed schedule (-102) inspects only once in 30 days, so leaks run for a long time. Part of the
   advantage of the other policies comes from acting on the leak alarm, not from better irrigation.

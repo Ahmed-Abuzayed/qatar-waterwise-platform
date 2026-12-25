@@ -8,9 +8,12 @@ import pytest
 from waterwise.reinforcement_learning.environment import (
     AMOUNTS,
     COMPONENTS,
+    MOISTURE_EDGES,
     N_ACTIONS,
     N_STATES,
+    SCHEDULE_COORDINATED,
     SCHEDULES,
+    STATE_SHAPE,
     DayTables,
     DistrictEnvironment,
     EnvironmentConfig,
@@ -22,10 +25,13 @@ from waterwise.reinforcement_learning.environment import (
 )
 from waterwise.reinforcement_learning.experiment import ExperimentResult, policy_table, run_experiment, run_policy
 from waterwise.reinforcement_learning.policies import (
+    COORDINATED_RULES,
     FIXED,
     GREEDY,
     Q_LEARNING,
+    RULES,
     TrainingConfig,
+    coordinated_rules,
     fixed_schedule,
     greedy_water,
     rule_based,
@@ -105,6 +111,32 @@ def test_inspections_shorten_leaks(tables: DayTables) -> None:
         run_policy(tables, CONFIG, daily, random).leak_days.mean()
         < run_policy(tables, CONFIG, never, random).leak_days.mean()
     )
+
+
+def test_both_rules_irrigate_the_same_amounts() -> None:
+    states = np.arange(N_STATES)
+    simple, coordinated = split_action(rule_based(states, 0)), split_action(coordinated_rules(states, 0))
+    np.testing.assert_array_equal(simple[1], coordinated[1])
+    assert set(coordinated[0]) == {SCHEDULE_COORDINATED}
+    moisture = np.unravel_index(states, STATE_SHAPE)[0]
+    assert STATE_SHAPE[0] == len(MOISTURE_EDGES) + 1
+    # Wetter soil never gets more water: full program on dry soil, none on soaked soil.
+    by_level = [int(coordinated[1][moisture == level][0]) for level in range(STATE_SHAPE[0])]
+    assert by_level == sorted(by_level, reverse=True)
+    assert by_level[0] == len(AMOUNTS) - 1
+    assert AMOUNTS[by_level[-1]] == 0
+
+
+def test_comparison_contains_the_strong_rules(experiment: ExperimentResult) -> None:
+    scores = experiment.scores.set_index("policy")["reward_qar_per_day"]
+    assert scores[COORDINATED_RULES] > scores[RULES] > scores[FIXED]
+
+
+def test_visited_states_add_up(experiment: ExperimentResult) -> None:
+    share = np.array(experiment.settings["state_share_of_agent"])
+    assert share.shape == (N_STATES,)
+    assert share.min() >= 0
+    assert share.sum() == pytest.approx(1.0, abs=1e-3)
 
 
 def test_agent_learns_something_useful(experiment: ExperimentResult) -> None:

@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import json
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass
 from pathlib import Path
 
 import matplotlib as mpl
@@ -23,38 +21,19 @@ from matplotlib.patches import PathPatch
 from matplotlib.path import Path as Outline
 
 from ..data.calendar import RAMADAN_PERIODS
-from ..data.events import (
-    GRADUAL_LEAK,
-    IRRIGATION_WRONG_TIME,
-    OCCUPANCY_SPIKE,
-    SENSOR_DROPOUT,
-    SENSOR_STUCK,
-    SUDDEN_PIPE_EVENT,
-    VALVE_PASSING,
-)
+from ..data.events import EVENT_LABELS, OCCUPANCY_SPIKE
 from ..forecasting.features import HORIZON_LABELS, HORIZONS
 from ..forecasting.models import BLEND, MODEL_LABELS
 from ..game_theory.cooperative import ALLOCATION_LABELS, BARGAINING, PROPORTIONAL, SHAPLEY
 from ..game_theory.regimes import CENTRALIZED, CURRENT, INCENTIVE, INDEPENDENT, REGIME_LABELS
-from ..reinforcement_learning.experiment import ExperimentResult
-from ..reinforcement_learning.policies import FIXED, GREEDY, PLANNER, Q_LEARNING, RULES
+from ..reinforcement_learning.policies import COORDINATED_RULES, FIXED, GREEDY, POLICY_LABELS, Q_LEARNING, RULES
 from .coordination_study import PERFECT
 from .detection_study import COMBINED
-from .runner import SUMMARY_FILE
+from .saved import SavedResults
 
 SURFACE, INK, SECONDARY = "#ffffff", "#191919", "#666666"
 GRID, AXIS, CONTEXT = "#e7e7e7", "#c2c2c2", "#b5b5b5"
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
-
-EVENT_LABELS: dict[str, str] = {
-    GRADUAL_LEAK: "Slowly growing leak",
-    SUDDEN_PIPE_EVENT: "Sudden pipe leak",
-    VALVE_PASSING: "Valve that does not close",
-    IRRIGATION_WRONG_TIME: "Irrigation at the wrong time",
-    SENSOR_DROPOUT: "Sensor without data",
-    SENSOR_STUCK: "Sensor stuck at one value",
-    OCCUPANCY_SPIKE: "Event with many people",
-}
 
 _STYLE = {
     "font.family": ["Inter", "Helvetica Neue", "Arial", "Liberation Sans", "DejaVu Sans"],
@@ -81,27 +60,6 @@ _STYLE = {
     "legend.fontsize": 9,
     "savefig.dpi": 200,
 }
-
-
-@dataclass(frozen=True)
-class SavedResults:
-    """Result files of one evaluation run."""
-
-    tables: dict[str, pd.DataFrame]
-    summary: dict
-    learning: ExperimentResult
-
-    @classmethod
-    def load(cls, folder: Path) -> SavedResults:
-        """Read everything that :meth:`waterwise.evaluation.runner.Results.save` wrote."""
-        path = folder / SUMMARY_FILE
-        if not path.is_file():
-            raise FileNotFoundError(f"No results in {folder}. Run: python scripts/run_evaluation.py")
-        return cls(
-            tables={file.stem: pd.read_csv(file) for file in sorted(folder.glob("*.csv"))},
-            summary=json.loads(path.read_text(encoding="utf-8")),
-            learning=ExperimentResult.load(folder),
-        )
 
 
 # --------------------------------------------------------------------------------------------------
@@ -521,9 +479,9 @@ def learning_policies(results: SavedResults) -> Figure:
     figure, (ax,) = _figure(
         "Simulated control policies on days they had never seen",
         f"Average reward in QAR per day. Greedy water reduction ({greedy:,.0f}) is far outside the scale and left out.",
-        (9.6, 2.7),
+        (9.6, 3.1),
     )
-    figure.subplots_adjust(left=0.235, bottom=0.05)
+    figure.subplots_adjust(left=0.265, bottom=0.05)
     values = shown["reward_qar_per_day"].to_numpy()
     _bars(
         ax, shown["label"].tolist(), values, shown.index.tolist().index(Q_LEARNING), lambda v: f"{v:,.0f}",
@@ -543,13 +501,13 @@ def learning_curve(results: SavedResults) -> Figure:
     )
     figure.subplots_adjust(left=0.07)
     days, reward = curve["simulated_days"].to_numpy(), curve["reward_qar_per_day"].to_numpy()
-    high = 1.25 * max(float(reward.max()), scores[PLANNER])
+    high = 1.25 * max(float(reward.max()), scores[COORDINATED_RULES])
     low = min(0.0, scores[FIXED]) - 0.3 * high
     ax.plot(days, reward, color=BLUE, linewidth=2)
-    for name, label, offset in ((PLANNER, "Centralized optimization", 5), (RULES, "Rule-based conservation", -13)):
+    for name, offset in ((COORDINATED_RULES, 5), (RULES, -13)):
         ax.axhline(scores[name], color=SECONDARY, linewidth=1.5, linestyle=(0, (4, 3)))
         ax.annotate(
-            f"{label} {scores[name]:,.0f}", (days[-1], scores[name]), xytext=(0, offset),
+            f"{POLICY_LABELS[name]} {scores[name]:,.0f}", (days[-1], scores[name]), xytext=(0, offset),
             textcoords="offset points", ha="right", fontsize=9, color=SECONDARY,
         )  # fmt: skip
     if reward[0] < low:

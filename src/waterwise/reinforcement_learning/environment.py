@@ -5,7 +5,7 @@ things for the day.
 
 What the agent sees:
 
-* soil moisture of the lawns (8 levels)
+* soil moisture of the lawns (14 levels, finer around the point where lawns start to suffer)
 * expected plant water use today (3 levels)
 * leak suspicion from the night flow (4 levels, from the same Bayesian filter that the detector uses)
 * expected demand: normal day or event day
@@ -25,6 +25,7 @@ The reward is the value of saved water minus costs, all in QAR per day and relat
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from itertools import pairwise
 
 import numpy as np
 import pandas as pd
@@ -41,11 +42,15 @@ SCHEDULE_TODAY, SCHEDULE_NIGHT, SCHEDULE_COORDINATED = 0, 1, 2
 SCHEDULES: tuple[str, ...] = ("As today", "Irrigation at 01:00", "Coordinated plan")
 N_ACTIONS = len(AMOUNTS) * len(SCHEDULES) * 2
 
-MOISTURE_EDGES: tuple[float, ...] = (0.40, 0.50, 0.575, 0.65, 0.725, 0.80, 0.90)
+#: Limits of the soil-moisture levels as a share of the capacity. With only eight levels, the agent could not tell a
+#: safe soil from one that is close to 50% and learned to water too much.
+MOISTURE_EDGES: tuple[float, ...] = (0.40, 0.45, 0.475, 0.50, 0.525, 0.55, 0.575, 0.60, 0.65, 0.70, 0.75, 0.80, 0.90)
 SUSPICION_EDGES: tuple[float, ...] = (0.20, 0.50, 0.80)
 MOISTURE_LABELS: tuple[str, ...] = (
-    "below 40%", "40-50%", "50-58%", "58-65%", "65-73%", "73-80%", "80-90%", "above 90%",
-)  # fmt: skip
+    "below 40%",
+    *(f"{100 * low:g}-{100 * high:g}%" for low, high in pairwise(MOISTURE_EDGES)),
+    "above 90%",
+)
 SUSPICION_LABELS: tuple[str, ...] = ("low", "raised", "high", "very high")
 WEATHER_LABELS: tuple[str, ...] = ("cool", "usual", "hot")
 STATE_SHAPE: tuple[int, int, int, int] = (len(MOISTURE_LABELS), 3, len(SUSPICION_LABELS), 2)

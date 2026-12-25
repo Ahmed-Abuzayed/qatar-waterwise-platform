@@ -75,12 +75,15 @@ def _band(
     )  # fmt: skip
 
 
-def _reference(figure: go.Figure, value: float, text: str, p: Palette, row: int | None = None) -> None:
+def _reference(
+    figure: go.Figure, value: float, text: str, p: Palette, row: int | None = None, *, below: bool = False
+) -> None:
+    """Dashed line with its name above it, or below it if a curve needs the space above."""
     figure.add_hline(
         y=value, line={"color": p.secondary, "width": 1.5, "dash": DASH}, row=row, col=1 if row else None,
         annotation={
-            "text": text, "font": {"size": 12, "color": p.secondary}, "xanchor": "right", "yanchor": "bottom", "x": 1,
-            "bgcolor": p.surface, "opacity": 0.9, "borderpad": 1,
+            "text": text, "font": {"size": 12, "color": p.secondary}, "xanchor": "right", "yanchor": "top" if below else "bottom",
+            "x": 1, "yshift": -3 if below else 0, "bgcolor": p.surface, "opacity": 0.9, "borderpad": 1,
         },
     )  # fmt: skip
 
@@ -256,8 +259,10 @@ def alert_period(
     _line(figure, actual.index, actual / scale, "Measured", p.ink, unit=unit, digits=digits, rank=10)
     figure.add_vline(
         x=detected, line={"color": p.secondary, "width": 1.5, "dash": DASH},
-        annotation={"text": "Alert", "font": {"size": 12, "color": p.secondary}, "yanchor": "bottom", "y": 1.0},
-        annotation_position="top",
+        annotation={
+            "text": "Alert", "font": {"size": 12, "color": p.secondary}, "xanchor": "left", "yanchor": "top", "y": 1.0,
+            "bgcolor": p.surface, "opacity": 0.9, "borderpad": 1, "xshift": 3,
+        },
     )  # fmt: skip
     figure.update_yaxes(rangemode="tozero", title={"text": unit, "font": {"size": 12}})
     _time_axis(figure, (actual.index[-1] - actual.index[0]) / pd.Timedelta(days=1))
@@ -529,6 +534,121 @@ def error_bars(p: Palette, names: Sequence[str], values: Sequence[float], highli
     return figure
 
 
+def grouped_bars(
+    p: Palette, groups: Sequence[str], series: Mapping[str, tuple[Sequence[float], str]], *, unit: str, digits: int = 1
+) -> go.Figure:
+    """Bars side by side: ``series`` gives a value for every group and a color."""
+    figure = go.Figure()
+    for name, (values, color) in series.items():
+        figure.add_trace(
+            go.Bar(
+                x=list(groups), y=list(values), name=name, marker={"color": color}, width=0.22,
+                text=[f"{number(v, digits)}{unit}" for v in values], textposition="outside", cliponaxis=False,
+                textfont={"size": 12, "color": p.ink}, hovertemplate=f"%{{x}}: %{{y:,.{digits}f}}{unit}<extra>{name}</extra>",
+            )
+        )  # fmt: skip
+    top = max(max(values) for values, _ in series.values())
+    figure.update_layout(barmode="group", bargap=0.35, bargroupgap=0.06)
+    figure.update_yaxes(range=[0, 1.12 * top], ticksuffix=unit, nticks=5)
+    figure.update_xaxes(tickfont={"color": p.ink, "size": 12.5})
+    style(figure, p, height=300)
+    return figure.update_xaxes(tickfont={"color": p.ink, "size": 12.5})
+
+
+def share_dots(p: Palette, names: Sequence[str], series: Mapping[str, tuple[Sequence[float], str]]) -> go.Figure:
+    """Shares in percent as dots on a common scale, one row per name."""
+    figure = go.Figure()
+    columns = np.array([values for values, _ in series.values()], dtype=float)
+    for name, low, high in zip(names, columns.min(axis=0), columns.max(axis=0), strict=True):
+        figure.add_trace(
+            go.Scatter(
+                x=[low, high], y=[name, name], mode="lines", line={"color": p.grid, "width": 5}, showlegend=False,
+                hoverinfo="skip",
+            )
+        )  # fmt: skip
+    for label, (values, color) in series.items():
+        figure.add_trace(
+            go.Scatter(
+                x=list(values), y=list(names), mode="markers", name=label,
+                marker={"size": 12, "color": color, "line": {"color": p.surface, "width": 2}},
+                hovertemplate="%{y}: %{x:.0f}%<extra>" + label + "</extra>",
+            )
+        )  # fmt: skip
+    figure.update_yaxes(autorange="reversed", showgrid=False, ticksuffix="  ")
+    style(figure, p, height=80 + 40 * len(names))
+    figure.update_xaxes(range=[0, 103], ticksuffix="%", dtick=25, showgrid=True, gridcolor=p.grid, showline=False)
+    return figure.update_yaxes(tickfont={"color": p.ink, "size": 12.5})
+
+
+def strategy_rewards(
+    p: Palette, names: Sequence[str], values: Sequence[float], intervals: Sequence[tuple[float, float]], highlight: int
+) -> go.Figure:
+    """Average reward of every strategy with its 95% interval."""
+    low, high = np.array(intervals, dtype=float).T
+    means = np.array(values, dtype=float)
+    figure = go.Figure(
+        go.Bar(
+            x=means, y=list(names), orientation="h", width=0.6, showlegend=False,
+            marker={"color": [p.blue if i == highlight else p.neutral for i in range(len(names))]},
+            error_x={"array": high - means, "arrayminus": means - low, "color": p.ink, "thickness": 1.5, "width": 4},
+            customdata=np.column_stack([low, high]),
+            hovertemplate="%{y}: %{x:,.0f} QAR per day<br>95% interval: %{customdata[0]:,.0f} to %{customdata[1]:,.0f}<extra></extra>",
+        )
+    )  # fmt: skip
+    span = max(high.max(), 0.0) - min(low.min(), 0.0)
+    for name, mean, lower, upper in zip(names, means, low, high, strict=True):
+        figure.add_annotation(
+            x=upper if mean >= 0 else lower, y=name, text=f"  {number(mean)}  ", showarrow=False,
+            xanchor="left" if mean >= 0 else "right", font={"size": 12.5, "color": p.ink},
+        )  # fmt: skip
+    figure.update_xaxes(
+        range=[min(low.min(), 0.0) - 0.16 * span, max(high.max(), 0.0) + 0.16 * span],
+        showticklabels=False,
+        showline=False,
+    )
+    figure.update_yaxes(autorange="reversed", showgrid=False, tickfont={"color": p.ink, "size": 12.5}, ticksuffix="  ")
+    figure.add_vline(x=0, line={"color": p.axis, "width": 1})
+    return style(figure, p, height=60 + 50 * len(names), legend=False)
+
+
+def policy_map(p: Palette, amounts: pd.DataFrame, limits: Sequence[float], chosen: tuple[int, int]) -> go.Figure:
+    """Irrigation amount in percent by soil moisture (columns) and weather (rows).
+
+    ``limits`` are the borders between the columns in percent. ``chosen`` is the row and column of the marked cell.
+    """
+    values = amounts.to_numpy(dtype=float)
+    dark_surface = p.surface != "#ffffff"
+    colors = {0.0: p.ramp[0], 60.0: p.ramp[2], 80.0: p.ramp[3], 100.0: p.ramp[4 if dark_surface else 5]}
+    steps = sorted(colors)
+    scale = [[i / (len(steps) - 1), colors[step]] for i, step in enumerate(steps)]
+    level = np.searchsorted(steps, values).astype(float)
+    figure = go.Figure(
+        go.Heatmap(
+            z=level, x=np.arange(values.shape[1]), y=list(amounts.index), zmin=0, zmax=len(steps) - 1, colorscale=scale,
+            showscale=False, xgap=2, ygap=2, customdata=values,
+            text=np.tile(np.array(amounts.columns), (values.shape[0], 1)),
+            hovertemplate="Soil water %{text}, %{y} weather:<br>%{customdata:.0f}% of the usual irrigation<extra></extra>",
+        )
+    )  # fmt: skip
+    for row, weather in enumerate(amounts.index):
+        for column in range(values.shape[1]):
+            strong = values[row, column] >= 100
+            figure.add_annotation(
+                x=column, y=weather, text=f"{values[row, column]:.0f}", showarrow=False,
+                font={"size": 12, "color": "#ffffff" if strong or dark_surface else p.ink},
+            )  # fmt: skip
+    row, column = chosen
+    figure.add_shape(
+        type="rect", x0=column - 0.5, x1=column + 0.5, y0=row - 0.5, y1=row + 0.5, line={"color": p.orange, "width": 2.5}
+    )  # fmt: skip
+    figure.update_xaxes(
+        tickvals=np.arange(len(limits)) + 0.5, ticktext=[f"{x:g}" for x in limits], showline=False,
+        title={"text": "Water in the soil, % of its capacity", "font": {"size": 12}},
+    )  # fmt: skip
+    figure.update_yaxes(autorange="reversed", showgrid=False, tickfont={"color": p.ink, "size": 12.5}, ticksuffix="  ")
+    return style(figure, p, height=230, legend=False)
+
+
 def learning_curve(
     p: Palette, days: Sequence[float], reward: Sequence[float], references: Mapping[str, float]
 ) -> go.Figure:
@@ -537,7 +657,7 @@ def learning_curve(
     _line(figure, days, reward, "Learning agent", p.blue, unit="QAR per day", digits=0)
     figure.data[-1].update(hovertemplate="%{y:,.0f} QAR per day after %{x:,.0f} days<extra></extra>")
     for name, value in references.items():
-        _reference(figure, value, f"{name} {number(value)}", p)
+        _reference(figure, value, f"{name} {number(value)}", p, below=reward[-1] >= value)
     low = min(min(reward[len(reward) // 10 :]), *references.values())
     top = max(max(reward), *references.values())
     figure.update_yaxes(

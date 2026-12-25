@@ -26,6 +26,7 @@ from .environment import (
     split_action,
 )
 from .policies import (
+    COORDINATED_RULES,
     FIXED,
     GREEDY,
     PLANNER,
@@ -34,6 +35,7 @@ from .policies import (
     RULES,
     Policy,
     TrainingConfig,
+    coordinated_rules,
     fixed_schedule,
     greedy_water,
     plan_with_model,
@@ -87,6 +89,8 @@ class EpisodeTotals:
     dry_days: np.ndarray
     leak_days: np.ndarray
     inspections: np.ndarray
+    #: Share of the days in each state.
+    state_share: np.ndarray
 
 
 def run_policy(tables: DayTables, environment: EnvironmentConfig, policy: Policy, random: Randomness) -> EpisodeTotals:
@@ -97,7 +101,9 @@ def run_policy(tables: DayTables, environment: EnvironmentConfig, policy: Policy
     reward, water, peak = np.zeros(n), np.zeros(n), np.zeros(n)
     dry, leaking, visits = np.zeros(n), np.zeros(n), np.zeros(n)
     components = np.zeros((n, len(COMPONENTS)))
+    visited = np.zeros(N_STATES)
     for day in range(days):
+        visited += np.bincount(state, minlength=N_STATES)
         action = policy(state, day)
         leaking += env.leak > 0
         visits += split_action(action)[2]
@@ -108,7 +114,8 @@ def run_policy(tables: DayTables, environment: EnvironmentConfig, policy: Policy
         peak = np.maximum(peak, result.peak_m3h)
         dry += env.moisture < environment.stress_threshold * environment.soil_capacity_mm
         state = result.state
-    return EpisodeTotals(reward / days, components / days, water / days, peak, dry, leaking, visits)
+    share = visited / visited.sum()
+    return EpisodeTotals(reward / days, components / days, water / days, peak, dry, leaking, visits, share)
 
 
 def _interval(values: np.ndarray, seed: int = 0, draws: int = 2_000) -> tuple[float, float]:
@@ -149,6 +156,7 @@ def run_experiment(
     policies: dict[str, Policy] = {
         FIXED: fixed_schedule,
         RULES: rule_based,
+        COORDINATED_RULES: coordinated_rules,
         GREEDY: greedy_water,
         PLANNER: table_policy(planned),
         Q_LEARNING: table_policy(learned.actions),
@@ -191,6 +199,7 @@ def run_experiment(
             "reward_of_each_training_run": repeated,
             "states": N_STATES,
             "states_visited": int((learned.visits.sum(axis=1) > 0).sum()),
+            "state_share_of_agent": [round(float(x), 6) for x in totals[Q_LEARNING].state_share],
         },
     )
 

@@ -13,17 +13,17 @@ import pandas as pd
 from ..anomaly_detection.incidents import CLASS_LABELS
 from ..data.calendar import RAMADAN_PERIODS
 from ..data.district import BUILDING_BY_ID, ZONE_BY_METER
-from ..data.events import OCCUPANCY_SPIKE, SENSOR_DROPOUT, SENSOR_STUCK
+from ..data.events import EVENT_LABELS, OCCUPANCY_SPIKE, SENSOR_DROPOUT, SENSOR_STUCK
 from ..forecasting.features import HORIZON_LABELS, HORIZONS
 from ..forecasting.models import BLEND, MODEL_LABELS, SEASONAL_NAIVE
 from ..game_theory.cooperative import SHAPLEY
 from ..game_theory.regimes import CENTRALIZED, CURRENT, INDEPENDENT, REGIMES
 from ..reinforcement_learning.environment import COMPONENTS
-from ..reinforcement_learning.policies import FIXED, GREEDY, PLANNER, Q_LEARNING, RULES
-from .charts import EVENT_LABELS, SavedResults
+from ..reinforcement_learning.policies import COORDINATED_RULES, FIXED, GREEDY, PLANNER, Q_LEARNING, RULES
 from .coordination_study import PERFECT
 from .detection_study import COMBINED, DEVELOPMENT_SEEDS, THRESHOLD
 from .forecast_study import APP_CHOICE, STUDY_LABELS
+from .saved import SavedResults
 
 COMMAND = "python scripts/run_evaluation.py"
 
@@ -180,7 +180,7 @@ def _overview(r: SavedResults) -> str:
         (
             "Simulated reward of the learning agent",
             f"{reward[Q_LEARNING]:,.0f} QAR per day",
-            f"{reward[RULES]:,.0f} for simple rules, {reward[PLANNER]:,.0f} for the planner",
+            f"{reward[RULES]:,.0f} for simple rules, {reward[COORDINATED_RULES]:,.0f} for rules with the coordinated plan",
         ),
     ]
     return f"""
@@ -775,13 +775,15 @@ def _learning(r: SavedResults) -> str:
         for p in scores.index
     ]
     part_rows = [(scores.loc[p, "label"], *(f"{scores.loc[p, c]:,.0f}" for c in COMPONENTS)) for p in scores.index]
-    difference = q["gain_over_planner"]
-    spread = max(
-        scores.loc[Q_LEARNING, "reward_high"] - scores.loc[Q_LEARNING, "reward_low"],
-        scores.loc[PLANNER, "reward_high"] - scores.loc[PLANNER, "reward_low"],
-    )
+    reward = scores["reward_qar_per_day"]
     days = r.learning.curve["simulated_days"].iloc[-1]
-    verdict = "about as good as" if abs(difference) < spread else "better than" if difference > 0 else "worse than"
+    against_rules, against_planner = (_compared(scores, name) for name in (COORDINATED_RULES, PLANNER))
+    lesson = (
+        "The agent found a better\n  strategy than the best rule."
+        if against_rules == "better than"
+        else "The agent found the\n  coordinated schedule by itself, but this problem does not need reinforcement learning: a short rule is easier to\n"
+        "  check and to explain."
+    )
     return f"""
 ## 6. Reinforcement learning (simulation only)
 
@@ -789,7 +791,7 @@ def _learning(r: SavedResults) -> str:
 learns by trial and error in {days:,.0f} simulated days. All policies are then tested on the same {q["test_episodes"]} unseen
 periods of {r.learning.settings["environment"]["days"]} days. The agent is not connected to any real system.
 
-{_image("learning_policies", "Bar chart of the average reward of four policies")}
+{_image("learning_policies", "Bar chart of the average reward of five policies")}
 
 {markdown_table(["Policy", "Reward in QAR per day (95% interval)", "Water (m3 per day)", "Highest peak (m3 per hour)", "Days with a dry lawn", "Days with a leak", "Inspections"], rows)}
 
@@ -799,14 +801,22 @@ Reward by component, in QAR per day:
 
 {_image("learning_curve", "Line chart of the reward during training")}
 
-- The agent is {verdict} the planner ({q["reward_qar_per_day"][Q_LEARNING]:,.0f} against {q["reward_qar_per_day"][PLANNER]:,.0f}). The planner knows
-  the rules of the simulation, the agent had to find them. With such a small and well understood problem, optimization is
-  the simpler choice.
+- The agent is {against_rules} the rules with the coordinated plan ({reward[Q_LEARNING]:,.0f} against {reward[COORDINATED_RULES]:,.0f}). {lesson}
+- The agent is {against_planner} centralized optimization ({reward[Q_LEARNING]:,.0f} against {reward[PLANNER]:,.0f}). That planner calculates with the
+  average result of random actions in each rough situation, so it is a reference and not an upper limit.
 {_training_runs(q)}
-- Saving water at any price is the worst policy ({q["reward_qar_per_day"][GREEDY]:,.0f}). It lets the lawn dry out.
-- The fixed schedule ({q["reward_qar_per_day"][FIXED]:,.0f}) inspects only once in 30 days, so leaks run for a long time. Part of the
+- Saving water at any price is the worst policy ({reward[GREEDY]:,.0f}). It lets the lawn dry out.
+- The fixed schedule ({reward[FIXED]:,.0f}) inspects only once in 30 days, so leaks run for a long time. Part of the
   advantage of the other policies comes from acting on the leak alarm, not from better irrigation.
 """
+
+
+def _compared(scores: pd.DataFrame, other: str) -> str:
+    """The agent against another policy in words. Small differences count as equal."""
+    mine, theirs = scores.loc[Q_LEARNING], scores.loc[other]
+    spread = max(mine["reward_high"] - mine["reward_low"], theirs["reward_high"] - theirs["reward_low"])
+    difference = mine["reward_qar_per_day"] - theirs["reward_qar_per_day"]
+    return "about as good as" if abs(difference) < spread else "better than" if difference > 0 else "worse than"
 
 
 def _training_runs(q: dict[str, object]) -> str:
@@ -866,7 +876,7 @@ def readme_block(r: SavedResults) -> str:
         (
             "Learning agent",
             f"{reward[Q_LEARNING]:,.0f} QAR per day",
-            f"{reward[RULES]:,.0f} for simple rules, {reward[PLANNER]:,.0f} for a planner",
+            f"{reward[RULES]:,.0f} for simple rules, {reward[COORDINATED_RULES]:,.0f} for rules with the coordinated plan",
             f"{q['test_episodes']} unseen periods",
         ),
     ]

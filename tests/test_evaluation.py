@@ -12,9 +12,10 @@ import pytest
 from waterwise.anomaly_detection import detect_anomalies
 from waterwise.config import PROJECT_ROOT
 from waterwise.evaluation import coordination_study, detection_study, forecast_study
-from waterwise.evaluation.charts import CHARTS, SavedResults, draw_charts
+from waterwise.evaluation.charts import CHARTS, draw_charts
 from waterwise.evaluation.report import build_report, markdown_table, readme_block, replace_block
 from waterwise.evaluation.runner import QUICK_PLAN, database_rows, run_evaluation
+from waterwise.evaluation.saved import SavedResults
 from waterwise.forecasting.features import HORIZONS
 from waterwise.forecasting.models import BLEND, BOOSTING, LINEAR, SEASONAL_NAIVE
 from waterwise.optimization.problem import current_plan, evaluate

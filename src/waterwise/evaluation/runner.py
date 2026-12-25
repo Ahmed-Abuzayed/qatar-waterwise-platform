@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
+import multiprocessing
 import platform
 from collections.abc import Callable
 from concurrent.futures import Future, ProcessPoolExecutor, as_completed
@@ -24,14 +25,14 @@ from ..game_theory.regimes import CENTRALIZED, INDEPENDENT, REGIMES
 from ..optimization.scenario import Scenario, build_problem
 from ..reinforcement_learning.environment import DayTables, build_tables
 from ..reinforcement_learning.experiment import ExperimentResult, run_experiment
-from ..reinforcement_learning.policies import FIXED, PLANNER, Q_LEARNING, RULES, TrainingConfig
+from ..reinforcement_learning.policies import COORDINATED_RULES, FIXED, PLANNER, Q_LEARNING, RULES, TrainingConfig
 from ..service import WaterWise
 from . import coordination_study, detection_study, forecast_study, structure_study
 from .detection_study import HELD_OUT_SEEDS
+from .saved import SUMMARY_FILE
 
 logger = logging.getLogger(__name__)
 
-SUMMARY_FILE = "summary.json"
 DEMO = "Demonstration year"
 
 Table = pd.DataFrame
@@ -41,7 +42,7 @@ Job = tuple[Callable[..., object], object]
 
 @dataclass(frozen=True)
 class EvaluationPlan:
-    """How much is simulated. The full plan takes about ten minutes on four cores."""
+    """How much is simulated. The full plan takes about six minutes on four cores."""
 
     demo_folds: int = 36
     other_folds: int = 30
@@ -135,7 +136,9 @@ def run_evaluation(service: WaterWise, plan: EvaluationPlan | None = None, worke
     for seed in plan.structure_seeds:
         jobs["structure", seed] = (structure_study.study_structure, seed)
 
-    with ProcessPoolExecutor(max_workers=max(workers, 1)) as pool:
+    # New processes instead of copies of this one: copying a program with several threads can hang.
+    context = multiprocessing.get_context("spawn")
+    with ProcessPoolExecutor(max_workers=max(workers, 1), mp_context=context) as pool:
         done = _run_jobs(pool, jobs)
         logger.info("Replaying the weekly forecasts")
         backtests = {DEMO: [done["demo forecast", h] for h in HORIZONS]}
@@ -290,6 +293,8 @@ def _learning_summary(result: ExperimentResult) -> dict[str, object]:
         "worst_training_run": min(runs),
         "best_training_run": max(runs),
         "gain_over_rules": scores.loc[Q_LEARNING, "reward_qar_per_day"] - scores.loc[RULES, "reward_qar_per_day"],
+        "gain_over_coordinated_rules": scores.loc[Q_LEARNING, "reward_qar_per_day"]
+        - scores.loc[COORDINATED_RULES, "reward_qar_per_day"],
         "gain_over_planner": scores.loc[Q_LEARNING, "reward_qar_per_day"] - scores.loc[PLANNER, "reward_qar_per_day"],
         "water_saved_vs_fixed_pct": 100.0
         * (1.0 - scores.loc[Q_LEARNING, "water_m3_per_day"] / scores.loc[FIXED, "water_m3_per_day"]),

@@ -6,10 +6,11 @@ import pandas as pd
 import streamlit as st
 
 from ui import charts
-from ui.components import alert_item, chart_card, class_badge, facts, page_header
+from ui.components import alert_item, chart_card, page_header
 from ui.data import hourly, service
 from ui.item_list import item_list
-from ui.text import day, duration, flow, liters, moment, percent, pretty
+from ui.panels import alert_summary, evidence_table
+from ui.text import day, pretty
 from ui.theme import palette
 from waterwise.anomaly_detection import Incident
 from waterwise.anomaly_detection.incidents import (
@@ -24,7 +25,6 @@ from waterwise.data.district import BUILDING_BY_ID, ZONE_BY_ID
 from waterwise.database.results import LEAK_CONFIRMED, NO_LEAK_FOUND
 
 ACTIVE, ENDED = "Active", "Ended"
-SEVERITY_COLORS = {"critical": "red", "high": "orange", "medium": "yellow", "low": "gray"}
 CLASS_HELP = {
     "Confirmed leak": "An inspection on site found the leak.",
     "Possible leak": "The flow fits a leak, but only an inspection can confirm it.",
@@ -116,28 +116,7 @@ def details(x: Incident) -> None:
     """Everything about one alert."""
     zone, building = ZONE_BY_ID[x.zone_id], BUILDING_BY_ID[x.building_id]
     with st.card(CAUSE_LABELS[x.cause], caption=f"{zone.name}, {building.name}", key="card-details"):
-        with st.container(horizontal=True, gap="xsmall"):
-            class_badge(x)
-            st.badge(f"{x.severity.capitalize()} severity", color=SEVERITY_COLORS[x.severity])
-            st.badge(f"{x.confidence.capitalize()} confidence", color="gray")
-        st.markdown(pretty(x.explanation))
-        items = [
-            ("Start", moment(x.start_time)),
-            ("Reported", moment(x.detected_at)),
-            ("Duration" if x.status != "active" else "Running for", duration(x.duration_h)),
-        ]
-        if x.abnormal_l_per_day:
-            items += [
-                ("Abnormal flow", flow(x.abnormal_flow_lph)),
-                ("Abnormal use per day", liters(x.abnormal_l_per_day)),
-                ("Lost so far" if x.status == "active" else "Lost in total", liters(x.abnormal_total_l)),
-            ]
-        if x.leak_probability is not None:
-            share = 100 * x.leak_probability
-            text = "Confirmed" if x.classification == CONFIRMED_LEAK else "Over 99%" if share > 99 else percent(share)
-            items.append(("Leak probability", text))
-        items.append(("Meter", x.meter_id))
-        facts(items)
+        alert_summary(x)
         if x.status != "active":
             step = f"**Ended.** Advice while it was active: {x.recommended_action}"
         elif x.classification == CONFIRMED_LEAK:
@@ -148,15 +127,7 @@ def details(x: Incident) -> None:
         if x.classification in (POSSIBLE_LEAK, CONFIRMED_LEAK):
             inspection(x)
     with st.card("Evidence", caption="Observed values next to the normal ones", key="card-evidence"):
-        rows = [e for e in x.evidence if e["normal"]]
-        st.table(
-            pd.DataFrame(rows)
-            .rename(columns={"observation": "Observation", "value": "Observed", "normal": "Normal"})
-            .set_index("Observation")
-        )
-        for e in x.evidence:
-            if not e["normal"]:
-                st.caption(f"{e['observation']}: {e['value']}")
+        evidence_table(x)
 
 
 chosen = next((x for x in shown if x.anomaly_id == current), None)

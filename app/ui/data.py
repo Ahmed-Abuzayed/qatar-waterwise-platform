@@ -18,8 +18,9 @@ from waterwise.anomaly_detection.incidents import (
     SENSOR_ANOMALY,
     VALVE_PASSING,
 )
-from waterwise.config import get_settings
+from waterwise.config import PROJECT_ROOT, get_settings
 from waterwise.data.district import BUILDING_BY_ID, ZONE_BY_ID, ZONE_BY_METER, ZONES, EndUse
+from waterwise.evaluation.saved import SavedResults
 from waterwise.explainability.demand_model import DemandModel, decompose, explain_change
 from waterwise.forecasting.features import HORIZONS, meter_features
 from waterwise.forecasting.service import extend_frame
@@ -35,6 +36,16 @@ def service() -> WaterWise:
     found.require_ready()
     _ = found.frames, found.artifacts
     return found
+
+
+@st.cache_resource(show_spinner="Loading the published results ...")
+def published_results() -> SavedResults:
+    """Results of the last full evaluation. Stops the page with a hint if there are none."""
+    try:
+        return SavedResults.load(PROJECT_ROOT / "evaluation" / "results")
+    except FileNotFoundError:
+        st.info("There are no published results yet. Create them with `python scripts/run_evaluation.py`.")
+        st.stop()
 
 
 def forget_service() -> None:

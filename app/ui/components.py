@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from html import escape
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -116,6 +118,11 @@ def data_table(
     st.dataframe(shown, hide_index=True, column_config=config, key=key, height=height)
 
 
+def zone_label(zone_id: str) -> str:
+    """Name of a zone. Zones of uploaded files keep their own id."""
+    return ZONE_BY_ID[zone_id].name if zone_id in ZONE_BY_ID else zone_id
+
+
 def class_badge(incident: Incident) -> None:
     """Badge with the kind of finding."""
     _, _, color, icon = CLASS_STYLE[incident.classification]
@@ -129,11 +136,12 @@ def alert_item(incident: Incident) -> Item:
     if incident.status == "active":
         when = f"since {moment(incident.start_time)}"
     else:
-        when = f"{day(incident.start_time)} to {day(incident.end_time)}"
+        first, last = day(incident.start_time), day(incident.end_time)
+        when = f"on {first}" if first == last else f"{first} to {last}"
     return Item(
         item_id=incident.anomaly_id,
         title=CAUSE_LABELS[incident.cause],
-        text=f"{ZONE_BY_ID[incident.zone_id].name}. {CLASS_LABELS[incident.classification]}, {when}",
+        text=f"{zone_label(incident.zone_id)}. {CLASS_LABELS[incident.classification]}, {when}",
         value=liters(loss) if loss else "",
         unit="per day" if loss else "",
         tone=tone,
@@ -145,7 +153,8 @@ def facts(items: list[tuple[str, str]], *, columns: int = 4, min_width: int = 13
     """Small label and value pairs."""
     with st.grid(columns, min_column_width=min_width, gap="small"):
         for label, value in items:
-            st.html(f'<div class="fact"><span>{label}</span><b>{value}</b></div>')
+            # Values can come from an uploaded file, for example the name of a meter.
+            st.html(f'<div class="fact"><span>{escape(label)}</span><b>{escape(value)}</b></div>')
 
 
 STYLE = """
@@ -158,6 +167,17 @@ STYLE = """
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 [data-testid="stCardLabel"] [data-testid="stMarkdownContainer"], [data-testid="stCardLabel"] p { line-height: 1.45; }
 [data-testid="stMetricLabel"] p { font-size: 0.86rem; }
+[data-testid="stTable"] [data-testid="stMarkdownContainer"] { max-width: none; }
+/* Cards stack as soon as the content area, not the window, gets too narrow for two of them. */
+.stMainBlockContainer { container-type: inline-size; }
+@container (max-width: 760px) {
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]) { flex-wrap: wrap; }
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { min-width: 100%; }
+}
+@container (max-width: 520px) {
+  .st-key-chart-policy { overflow-x: auto; }
+  .st-key-chart-policy > * { min-width: 560px; }
+}
 </style>
 """
 

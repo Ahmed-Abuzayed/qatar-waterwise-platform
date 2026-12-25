@@ -1,4 +1,4 @@
-"""Cards about the coordination of the district. The savings, cooperation and simulator pages share them."""
+"""Larger parts of pages: alert details and the cards about the coordination of the district."""
 
 from __future__ import annotations
 
@@ -6,6 +6,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from waterwise.anomaly_detection import Incident
+from waterwise.anomaly_detection.incidents import CONFIRMED_LEAK
 from waterwise.data.district import BUILDING_BY_ID
 from waterwise.game_theory import (
     ALLOCATION_LABELS,
@@ -20,8 +22,8 @@ from waterwise.game_theory import (
 from waterwise.optimization.recommendations import hour_ranges
 
 from . import charts
-from .components import chart_card, data_table
-from .text import NBSP, number, percent, plural, qar
+from .components import chart_card, class_badge, data_table, facts
+from .text import NBSP, duration, flow, liters, moment, number, percent, plural, pretty, qar
 from .theme import CHART_CONFIG, Palette
 
 #: Short names of the ways to run the district.
@@ -33,11 +35,52 @@ SHORT: dict[str, str] = {
     INCENTIVE: "Incentives",
 }
 
+SEVERITY_COLORS: dict[str, str] = {"critical": "red", "high": "orange", "medium": "yellow", "low": "gray"}
+
 _RULES: dict[str, str] = {
     "shapley": "Pays each player the average of what they add to every possible group. Whoever contributes more gets more.",
     "nash_bargaining": "Every player has the same bargaining power here, so everybody gets the same amount.",
     "proportional": "Splits the gain by normal water use. Simple, but large users profit even if they contribute little.",
 }
+
+
+def alert_summary(x: Incident) -> None:
+    """What was found, how sure it is and how much water it costs."""
+    with st.container(horizontal=True, gap="xsmall"):
+        class_badge(x)
+        st.badge(f"{x.severity.capitalize()} severity", color=SEVERITY_COLORS[x.severity])
+        st.badge(f"{x.confidence.capitalize()} confidence", color="gray")
+    st.markdown(pretty(x.explanation))
+    items = [
+        ("Start", moment(x.start_time)),
+        ("Reported", moment(x.detected_at)),
+        ("Duration" if x.status != "active" else "Running for", duration(x.duration_h)),
+    ]
+    if x.abnormal_l_per_day:
+        items += [
+            ("Abnormal flow", flow(x.abnormal_flow_lph)),
+            ("Abnormal use per day", liters(x.abnormal_l_per_day)),
+            ("Lost so far" if x.status == "active" else "Lost in total", liters(x.abnormal_total_l)),
+        ]
+    if x.leak_probability is not None:
+        share = 100 * x.leak_probability
+        text = "Confirmed" if x.classification == CONFIRMED_LEAK else "Over 99%" if share > 99 else percent(share)
+        items.append(("Leak probability", text))
+    items.append(("Meter", x.meter_id))
+    facts(items)
+
+
+def evidence_table(x: Incident) -> None:
+    """Observed values next to the normal ones."""
+    rows = [e for e in x.evidence if e["normal"]]
+    st.table(
+        pd.DataFrame(rows)
+        .rename(columns={"observation": "Observation", "value": "Observed", "normal": "Normal"})
+        .set_index("Observation")
+    )
+    for e in x.evidence:
+        if not e["normal"]:
+            st.caption(f"{e['observation']}: {e['value']}")
 
 
 def schedule_card(p: Palette, analysis: DistrictAnalysis, *, key: str) -> None:

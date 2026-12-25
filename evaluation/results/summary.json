@@ -1,6 +1,6 @@
 {
-  "created_utc": "2026-12-25T01:47:21+00:00",
-  "minutes": 5.4,
+  "created_utc": "2026-12-25T07:45:29+00:00",
+  "minutes": 4.3,
   "python": "3.13.18",
   "packages": {
     "numpy": "2.5.5",
@@ -326,29 +326,33 @@
     "training_runs": 5,
     "reward_qar_per_day": {
       "fixed_schedule": -102.46369909819664,
-      "rule_based": 199.08745623690487,
+      "rule_based": 198.72897883310105,
+      "coordinated_rules": 246.74064508522423,
       "greedy_water": -2242.1931074076924,
-      "centralized_planner": 237.47564581340538,
-      "q_learning": 242.9058292422798
+      "centralized_planner": 235.63711574506,
+      "q_learning": 246.51908825619438
     },
     "reward_low": {
       "fixed_schedule": -108.37828364761097,
-      "rule_based": 194.98316377168965,
+      "rule_based": 194.6635581718177,
+      "coordinated_rules": 242.35885460451638,
       "greedy_water": -2252.4121238024227,
-      "centralized_planner": 233.18426742242855,
-      "q_learning": 238.46009702037975
+      "centralized_planner": 231.12129099911132,
+      "q_learning": 242.3266535450207
     },
     "reward_high": {
       "fixed_schedule": -96.31132238710153,
-      "rule_based": 203.339062431798,
+      "rule_based": 202.9390708236164,
+      "coordinated_rules": 251.40504119841108,
       "greedy_water": -2231.821685638498,
-      "centralized_planner": 241.970217624161,
-      "q_learning": 247.6414887221269
+      "centralized_planner": 240.31300133767257,
+      "q_learning": 250.84806861466583
     },
-    "worst_training_run": 241.6535734579846,
-    "best_training_run": 243.82932420161566,
-    "gain_over_rules": 43.81837300537492,
-    "gain_over_planner": 5.430183428874415,
-    "water_saved_vs_fixed_pct": 3.646264234540275
+    "worst_training_run": 245.7786301511386,
+    "best_training_run": 246.51908825619438,
+    "gain_over_rules": 47.79010942309333,
+    "gain_over_coordinated_rules": -0.22155682902985063,
+    "gain_over_planner": 10.881972511134393,
+    "water_saved_vs_fixed_pct": 3.4589931220345704
   }
 }

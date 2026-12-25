@@ -1,4 +1,4 @@
-"""Policies for the simulated district: four references and the learned one."""
+"""Policies for the simulated district: the references and the learned one."""
 
 from __future__ import annotations
 
@@ -26,6 +26,7 @@ Policy = Callable[[np.ndarray, int], np.ndarray]
 
 FIXED = "fixed_schedule"
 RULES = "rule_based"
+COORDINATED_RULES = "coordinated_rules"
 GREEDY = "greedy_water"
 PLANNER = "centralized_planner"
 Q_LEARNING = "q_learning"
@@ -33,10 +34,16 @@ Q_LEARNING = "q_learning"
 POLICY_LABELS: dict[str, str] = {
     FIXED: "Fixed schedule",
     RULES: "Rule-based conservation",
+    COORDINATED_RULES: "Rules with the coordinated plan",
     GREEDY: "Greedy water reduction",
     PLANNER: "Centralized optimization",
     Q_LEARNING: "Q-learning",
 }
+
+
+#: Irrigation amount of the rules for each soil level: 100% of the program up to 57.5% soil moisture, 80% up to 75%,
+#: 60% up to 90%, then nothing.
+RULE_AMOUNTS = np.array([3] * 7 + [2] * 4 + [1] * 2 + [0])
 
 
 def fixed_schedule(state: np.ndarray, day: int) -> np.ndarray:
@@ -47,8 +54,16 @@ def fixed_schedule(state: np.ndarray, day: int) -> np.ndarray:
 def rule_based(state: np.ndarray, day: int) -> np.ndarray:
     """Common-sense rules: irrigate at night, less when the soil is moist, inspect when a leak is very likely."""
     moisture, _, suspicion, _ = np.unravel_index(state, STATE_SHAPE)
-    amount = np.array([3, 3, 3, 2, 2, 1, 1, 0])[moisture]
-    return make_action(np.full_like(state, SCHEDULE_NIGHT), amount, (suspicion == 3).astype(int))
+    return make_action(np.full_like(state, SCHEDULE_NIGHT), RULE_AMOUNTS[moisture], (suspicion == 3).astype(int))
+
+
+def coordinated_rules(state: np.ndarray, day: int) -> np.ndarray:
+    """The same amounts with the coordinated schedule, and an inspection as soon as a leak is more likely than not.
+
+    This is the strongest reference. It shows how much of the reward comes from the coordinated schedule alone.
+    """
+    moisture, _, suspicion, _ = np.unravel_index(state, STATE_SHAPE)
+    return make_action(np.full_like(state, SCHEDULE_COORDINATED), RULE_AMOUNTS[moisture], (suspicion >= 2).astype(int))
 
 
 def greedy_water(state: np.ndarray, day: int) -> np.ndarray:

@@ -32,13 +32,13 @@ EVENT_TYPES: tuple[str, ...] = (
 )
 
 EVENT_LABELS: dict[str, str] = {
-    GRADUAL_LEAK: "Gradual leak",
-    SUDDEN_PIPE_EVENT: "Sudden pipe event",
+    GRADUAL_LEAK: "Slowly growing leak",
+    SUDDEN_PIPE_EVENT: "Sudden pipe leak",
+    VALVE_PASSING: "Valve that does not close",
     IRRIGATION_WRONG_TIME: "Irrigation at the wrong time",
-    VALVE_PASSING: "Irrigation valve passing",
-    SENSOR_DROPOUT: "Sensor dropout",
-    SENSOR_STUCK: "Stuck sensor",
-    OCCUPANCY_SPIKE: "Occupancy-related demand spike",
+    SENSOR_DROPOUT: "Sensor without data",
+    SENSOR_STUCK: "Sensor stuck at one value",
+    OCCUPANCY_SPIKE: "Event with many people",
 }
 
 #: Events that waste water or hide data. An occupancy spike is genuine use, so it is excluded.
