@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import tomllib
 
 import pytest
 
@@ -67,6 +68,12 @@ def test_wrong_values_are_named(load, name: str, value: str) -> None:
 
 def test_there_is_one_price_factor_per_hour() -> None:
     assert len(EconomicAssumptions().tou_multipliers) == 24
+
+
+def test_dashboard_only_answers_on_this_computer() -> None:
+    """The prototype has no login."""
+    options = tomllib.loads((config.PROJECT_ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
+    assert options["server"]["address"] == "localhost"
 
 
 def test_logging_can_be_set_up_twice() -> None:

@@ -21,7 +21,7 @@ from ..game_theory.regimes import CENTRALIZED, CURRENT, INDEPENDENT, REGIMES
 from ..reinforcement_learning.environment import COMPONENTS
 from ..reinforcement_learning.policies import COORDINATED_RULES, FIXED, GREEDY, PLANNER, Q_LEARNING, RULES
 from .coordination_study import PERFECT
-from .detection_study import COMBINED, DEVELOPMENT_SEEDS, THRESHOLD
+from .detection_study import COMBINED, DEVELOPMENT_SEEDS, THRESHOLD, WITHOUT_FOREST
 from .forecast_study import APP_CHOICE, STUDY_LABELS
 from .saved import SavedResults
 
@@ -459,11 +459,11 @@ The last column compares the estimated with the true flow for leaks of constant 
 
 ### Is the combination worth it?
 
-The same years with only one family of methods at a time, and with a simple alarm at the mean plus three standard
-deviations of the same hour in the last eight weeks. Sensor faults are left out here, because all versions find them with
-the same rules.
+The same years with only one family of methods at a time, without the machine-learning part, and with a simple alarm at the
+mean plus three standard deviations of the same hour in the last eight weeks. Sensor faults are left out here, because all
+versions find them with the same rules.
 
-{_image("detection_approaches", "Bar charts of F1 score, delay and false alerts for five detection approaches")}
+{_image("detection_approaches", "Bar charts of F1 score, delay and false alerts for six detection approaches")}
 
 {markdown_table(["Method", "Precision", "Recall", "F1", "Median delay", "Mean delay", "False alerts per meter and year"], approach_rows)}
 
@@ -527,7 +527,8 @@ def _detection_findings(r: SavedResults) -> str:
     lines = []
     approaches = r.tables["detection_approaches"].set_index("approach")
     combined = approaches.loc[COMBINED]
-    singles = approaches.drop(index=[COMBINED])
+    without = approaches.loc[WITHOUT_FOREST]
+    singles = approaches.drop(index=[COMBINED, WITHOUT_FOREST])
     top_f1 = singles["f1"].idxmax()
     if combined["f1"] >= singles["f1"].max():
         lines.append("The combination has the highest F1 score.")
@@ -544,6 +545,14 @@ def _detection_findings(r: SavedResults) -> str:
             rest = full_recall["mean_delay_h"].min()
             text += f" and needs {_hours(combined['mean_delay_h'])} on average. The best single method with the same recall needs {_hours(rest)}"
         lines.append(text + ".")
+    gain = combined["f1"] - without["f1"]
+    verdict = "adds little" if abs(gain) < 0.01 else "helps" if gain > 0 else "does not pay off here"
+    lines.append(
+        f"The Isolation Forest, the only machine-learning detector, {verdict}. Recall is "
+        f"{_pct(100 * combined['recall'])} with it and {_pct(100 * without['recall'])} without it, precision "
+        f"{_pct(100 * combined['precision'])} and {_pct(100 * without['precision'])}, and the mean delay "
+        f"{_hours(combined['mean_delay_h'])} and {_hours(without['mean_delay_h'])}."
+    )
     slow = r.tables["detection_by_event"].set_index("event_type")["median_delay_h"].dropna()
     lines.append(
         f"{EVENT_LABELS[slow.idxmax()]}s take the longest: {_hours(slow.max())} at the median. At first they are smaller than "
@@ -656,8 +665,10 @@ Mean reduction against the current schedule, with the 95% interval of the mean:
 - With the current schedules the district was over its limit for {before} hours on these {c["days"]} days.
 - Energy use falls by the same percentage as water, because the model uses one energy intensity for every m3. The energy
   cost falls more, because work moves to hours with a lower assumed price.
-- Optimizing alone already reaches {_pct(100 * share, 0)} of the possible improvement in total cost. Coordination lowers the
-  peak by another {central["peak_reduction_pct"] - alone["peak_reduction_pct"]:.0f} percentage points and saves
+- Optimizing alone already brings most of the cost reduction: {alone["total_cost_reduction_pct"]:.1f}% of a possible
+  {central["total_cost_reduction_pct"]:.1f}% in the table above, and {_pct(100 * share, 0)} of the possible improvement in the plan of an
+  average day. Coordination lowers the peak by another
+  {central["peak_reduction_pct"] - alone["peak_reduction_pct"]:.0f} percentage points and saves
   {central["water_reduction_pct"] - alone["water_reduction_pct"]:.1f} points more water.
 - The water saving is close to the conservation target because the operator's value of saved water is set to reach it. It
   is a choice, not a discovery.

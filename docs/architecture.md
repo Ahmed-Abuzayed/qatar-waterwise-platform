@@ -119,8 +119,8 @@ erDiagram
 ## Security and privacy
 
 - The project needs no API key, no account and no internet connection after the installation.
-- The dashboard and the API have **no login**. Docker opens the ports only on your own computer. Do not put the app on a public server
-  without adding authentication.
+- The dashboard and the API have **no login**. With the documented commands, both only answer on your own computer, also in Docker. Do not put the app
+  on a public server without adding authentication.
 - Neither part can control equipment. There is no connection to valves, pumps or controllers.
 - Uploaded files stay in the memory of the running app. They are not stored in the database.
 - Occupancy data can be personal data in small buildings. The project only uses the number of people per building and hour.

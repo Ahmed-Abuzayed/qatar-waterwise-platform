@@ -220,8 +220,10 @@ def test_report_wording_follows_the_numbers(published: SavedResults) -> None:
     best = table.assign(f1=np.where(table["approach"] == detection_study.COMBINED, 0.99, 0.5))
     better = replace(published, tables={**published.tables, "detection_approaches": best})
     assert "The combination has the highest F1 score." in build_report(better)
+    assert "the only machine-learning detector, helps." in build_report(better)
     worse = replace(published, tables={**published.tables, "detection_approaches": best.assign(f1=1.0 - best["f1"])})
     assert "does not have the highest F1 score" in build_report(worse)
+    assert "the only machine-learning detector, does not pay off here." in build_report(worse)
 
 
 def test_portfolio_numbers_match_the_results(published: SavedResults) -> None:

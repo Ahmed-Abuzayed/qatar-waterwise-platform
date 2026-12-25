@@ -27,6 +27,7 @@ THRESHOLD = "threshold"
 RULES = "rules"
 STATISTICS = "statistics"
 FOREST = "forest"
+WITHOUT_FOREST = "without_forest"
 COMBINED = "combined"
 
 APPROACH_LABELS: dict[str, str] = {
@@ -34,12 +35,14 @@ APPROACH_LABELS: dict[str, str] = {
     RULES: "Rules only",
     STATISTICS: "Statistical charts only",
     FOREST: "Isolation Forest only",
+    WITHOUT_FOREST: "Rules and charts, no forest",
     COMBINED: "All methods combined",
 }
 _FAMILIES: dict[str, frozenset[str]] = {
     RULES: frozenset({d.OFF_SCHEDULE, d.NIGHT_FLOW, d.LOW_OCCUPANCY}),
     STATISTICS: frozenset({d.SPIKE, d.CUSUM}),
     FOREST: frozenset({d.FOREST}),
+    WITHOUT_FOREST: d.FLOW_METHODS - {d.FOREST},
     COMBINED: d.FLOW_METHODS,
 }
 

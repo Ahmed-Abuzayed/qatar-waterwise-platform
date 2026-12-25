@@ -80,9 +80,13 @@ No. Everything is simulated, apart from the average monthly temperature. There i
 There is one year of data for ten meters. Simple models are easier to check, and the evaluation compares them with even simpler baselines. More
 complexity needs evidence that it helps.
 
+**Is machine learning needed here?**
+For the forecast it helps clearly. For the alerts only a little: rules and statistical charts find the same problems, and the Isolation Forest mainly raises
+some alerts earlier. The [evaluation](evaluation_report.md#is-the-combination-worth-it) compares both.
+
 **Is the price of anarchy of 1.010 not disappointing?**
-It is an honest result. In total cost, selfish decisions are only 1.0% worse than the best plan, because most of the cost is water that is needed
-anyway. Coordination mainly lowers the peak and saves more water.
+No. It means that independent decisions are only 1.0% more expensive than the best plan, because most of the cost is water that is needed anyway.
+Coordination still matters: it lowers the peak and saves more water.
 
 **Did reinforcement learning help?**
 The agent beat simple rules, but not rules that use the coordinated plan. For this problem a short rule is the better choice.

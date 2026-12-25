@@ -42,7 +42,7 @@ Job = tuple[Callable[..., object], object]
 
 @dataclass(frozen=True)
 class EvaluationPlan:
-    """How much is simulated. The full plan takes about six minutes on four cores."""
+    """How much is simulated. The full plan takes about five minutes on four cores."""
 
     demo_folds: int = 36
     other_folds: int = 30

@@ -310,16 +310,16 @@ def detection_approaches(results: SavedResults) -> Figure:
         (
             "False alerts per year and meter",
             12 * table["false_alerts_per_meter_month"].to_numpy(),
-            lambda v: f"{v:.1f}",
+            "{:.2f}".format,
         ),
     ]
     figure, axes = _figure(
         "Single detection methods and their combination",
         f"Leaks, valves and wrong irrigation times in {results.summary['detection']['years']} held-out districts",
-        (9.6, 3.1),
+        (9.6, 3.4),
         columns=len(panels),
     )
-    figure.subplots_adjust(left=0.235, bottom=0.05, top=0.68)
+    figure.subplots_adjust(left=0.235, bottom=0.05, top=0.71)
     for i, (ax, (title, values, text)) in enumerate(zip(axes, panels, strict=True)):
         _bars(ax, labels, values, focus, text, limit=1.35 * float(values.max()), show_labels=i == 0)
         ax.set_title(title)

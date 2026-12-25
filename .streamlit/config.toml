@@ -2,6 +2,8 @@
 gatherUsageStats = false
 
 [server]
+# The prototype has no login, so it only answers on this computer. The Docker image overrides this inside the container.
+address = "localhost"
 enableStaticServing = true
 showEmailPrompt = false
 maxUploadSize = 50

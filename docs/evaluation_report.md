@@ -220,11 +220,11 @@ The last column compares the estimated with the true flow for leaks of constant 
 
 ### Is the combination worth it?
 
-The same years with only one family of methods at a time, and with a simple alarm at the mean plus three standard
-deviations of the same hour in the last eight weeks. Sensor faults are left out here, because all versions find them with
-the same rules.
+The same years with only one family of methods at a time, without the machine-learning part, and with a simple alarm at the
+mean plus three standard deviations of the same hour in the last eight weeks. Sensor faults are left out here, because all
+versions find them with the same rules.
 
-![Bar charts of F1 score, delay and false alerts for five detection approaches](../evaluation/charts/detection_approaches.png)
+![Bar charts of F1 score, delay and false alerts for six detection approaches](../evaluation/charts/detection_approaches.png)
 
 | Method | Precision | Recall | F1 | Median delay | Mean delay | False alerts per meter and year |
 |---|---:|---:|---:|---:|---:|---:|
@@ -232,6 +232,7 @@ the same rules.
 | Rules only | 96% | 88% | 0.91 | 3 h | 40 h | 0.09 |
 | Statistical charts only | 85% | 94% | 0.90 | 2 h | 2.3 days | 0.32 |
 | Isolation Forest only | 91% | 76% | 0.83 | 3 h | 34 h | 0.16 |
+| Rules and charts, no forest | 85% | 97% | 0.91 | 2 h | 46 h | 0.34 |
 | All methods combined | 85% | 97% | 0.90 | 2 h | 39 h | 0.35 |
 
 ### Can the leak probability be taken literally?
@@ -242,6 +243,7 @@ the same rules.
 
 - The combination does not have the highest F1 score. "Rules only" reaches 0.91 against 0.90. Its strength is recall: a missed leak usually costs more than an unnecessary look at a valve. If false alerts matter more, one family of methods is enough.
 - No single method finds more: the combination finds 97% of the water problems.
+- The Isolation Forest, the only machine-learning detector, adds little. Recall is 96.9% with it and 96.9% without it, precision 84.7% and 85.2%, and the mean delay 39 h and 46 h.
 - Slowly growing leaks take the longest: 3.7 days at the median. At first they are smaller than the normal variation of a night, so an earlier alarm would mean more false alerts.
 - The leak probability separates clearly at both ends. Between 40% and 90% it is rarely used (208 of 24,672 nights), and there it says 67% on average while 23% of the nights had a leak. In this range it is too confident.
 - The Brier score is 0.0182. Always predicting the average rate would give 0.0425. Lower is better.
@@ -323,8 +325,10 @@ Mean reduction against the current schedule, with the 95% interval of the mean:
 - With the current schedules the district was over its limit for 66 hours on these 24 days.
 - Energy use falls by the same percentage as water, because the model uses one energy intensity for every m3. The energy
   cost falls more, because work moves to hours with a lower assumed price.
-- Optimizing alone already reaches 83% of the possible improvement in total cost. Coordination lowers the
-  peak by another 13 percentage points and saves
+- Optimizing alone already brings most of the cost reduction: 6.1% of a possible
+  7.0% in the table above, and 83% of the possible improvement in the plan of an
+  average day. Coordination lowers the peak by another
+  13 percentage points and saves
   3.8 points more water.
 - The water saving is close to the conservation target because the operator's value of saved water is set to reach it. It
   is a choice, not a discovery.
