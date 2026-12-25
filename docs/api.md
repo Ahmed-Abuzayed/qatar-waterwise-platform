@@ -48,8 +48,8 @@ Except for 422, which has the standard format of FastAPI, every error looks like
 
 ## Requests and answers
 
-These are real answers for the default data. Everything in them is simulated. After a change of the API,
-`python scripts/update_api_docs.py` writes this section again.
+These are real answers for the default data. Everything in them is simulated, and the last digit can differ on another computer. After a change of
+the API, `python scripts/update_api_docs.py` writes this section again.
 
 <!-- examples:start -->
 ### GET /health

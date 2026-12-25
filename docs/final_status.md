@@ -33,7 +33,7 @@ Checked on Linux in new clones of this repository, with the commands from the RE
 |---|---|
 | Installation, data, database | Works in about a minute, also with the shortcuts of `make` |
 | Dashboard | All ten pages open without an error. The [demo script](demo_script.md) was followed step by step |
-| API | All ten endpoints answer. The commands in the [API guide](api.md) return exactly the answers shown there |
+| API | All ten endpoints answer. The commands in the [API guide](api.md) return the answers shown there. In a container, one number differed in the sixth digit |
 | `python -m pytest` | 382 passed, 0 failed, with Python 3.13 and with Python 3.12 |
 | `python -m pytest -m slow` | 1 passed. This test runs a small evaluation from start to end |
 | `python scripts/run_evaluation.py`, repeated | Same report and same tables. Raw values differ by less than one millionth |
