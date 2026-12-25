@@ -27,6 +27,7 @@ from ..optimization.scenario import ScenarioError
 from ..optimization.solver import SolverError
 from ..service import WaterWise
 from . import schemas as s
+from .examples import ERROR_EXAMPLES, request_examples, success
 
 logger = logging.getLogger(__name__)
 
@@ -45,11 +46,13 @@ class NotFoundError(LookupError):
     """Raised when a requested building or meter does not exist."""
 
 
-ERRORS: dict[int | str, dict[str, Any]] = {
-    400: {"model": s.ErrorResponse, "description": "The request cannot be processed."},
-    404: {"model": s.ErrorResponse, "description": "Unknown building or meter."},
-    503: {"model": s.ErrorResponse, "description": "The database has not been initialized."},
+ERRORS = {
+    400: "The request cannot be processed.",
+    404: "Unknown building or meter.",
+    503: "The database has not been initialized.",
 }
+BuildingFilter = Annotated[str | None, Query(description="Building id, for example HTL-01.")]
+MeterFilter = Annotated[str | None, Query(description="Meter id, for example MTR-HTL-GR.")]
 
 
 def get_service(request: Request) -> WaterWise:
@@ -120,7 +123,7 @@ def _add_routes(app: FastAPI) -> None:
     def root() -> RedirectResponse:
         return RedirectResponse("/docs")
 
-    @app.get("/health", tags=["Status"], response_model=s.Health)
+    @app.get("/health", tags=["Status"], response_model=s.Health, responses=success("/health"))
     def health(request: Request) -> s.Health:
         """Report whether the service can answer requests."""
         current: WaterWise = request.app.state.service
@@ -136,26 +139,26 @@ def _add_routes(app: FastAPI) -> None:
             notice=SYNTHETIC_DATA_NOTICE,
         )
 
-    @app.get("/buildings", tags=["Data"], response_model=list[s.BuildingOut], responses=_errors(503))
+    @app.get("/buildings", tags=["Data"], response_model=list[s.BuildingOut], responses=_responses("/buildings", 503))
     def buildings(service: Service) -> list[dict[str, Any]]:
         """List all buildings of the simulated district."""
         return _records(queries.list_buildings(service.engine))
 
-    @app.get("/meters", tags=["Data"], response_model=list[s.MeterOut], responses=_errors(404, 503))
-    def meters(service: Service, building_id: str | None = None) -> list[dict[str, Any]]:
+    @app.get("/meters", tags=["Data"], response_model=list[s.MeterOut], responses=_responses("/meters", 404, 503))
+    def meters(service: Service, building_id: BuildingFilter = None) -> list[dict[str, Any]]:
         """List all meters, optionally of one building."""
         _check_ids(building_id, None)
         return _records(queries.list_meters(service.engine, building_id))
 
-    @app.get("/readings", tags=["Data"], response_model=s.ReadingsPage, responses=_errors(400, 404, 503))
+    @app.get("/readings", tags=["Data"], response_model=s.ReadingsPage, responses=_responses("/readings"))
     def readings(
         service: Service,
-        meter_id: str | None = None,
-        building_id: str | None = None,
-        start: datetime | None = None,
-        end: datetime | None = None,
-        limit: Annotated[int, Query(ge=1, le=10_000)] = 500,
-        offset: Annotated[int, Query(ge=0)] = 0,
+        meter_id: MeterFilter = None,
+        building_id: BuildingFilter = None,
+        start: Annotated[datetime | None, Query(description="First hour, for example 2026-09-30T06:00:00.")] = None,
+        end: Annotated[datetime | None, Query(description="Last hour, included.")] = None,
+        limit: Annotated[int, Query(ge=1, le=10_000, description="Largest number of readings.")] = 500,
+        offset: Annotated[int, Query(ge=0, description="Readings to skip, for the next page.")] = 0,
     ) -> dict[str, Any]:
         """Return hourly readings, sorted by meter and time."""
         _check_ids(building_id, meter_id)
@@ -173,21 +176,10 @@ def _add_routes(app: FastAPI) -> None:
         )
         return {"count": len(page), "limit": limit, "offset": offset, "readings": _records(page)}
 
-    @app.post("/forecast", tags=["Analysis"], response_model=s.ForecastResponse, responses=ERRORS)
+    @app.post("/forecast", tags=["Analysis"], response_model=s.ForecastResponse, responses=_responses("/forecast"))
     def forecast(
         service: Service,
-        body: Annotated[
-            s.ForecastRequest,
-            Body(
-                openapi_examples={
-                    "district": {"summary": "District, next day", "value": {"horizon": "day"}},
-                    "meter": {
-                        "summary": "One meter, next week",
-                        "value": {"horizon": "week", "scope": "meter", "scope_id": "MTR-HTL-GR"},
-                    },
-                }
-            ),
-        ],
+        body: Annotated[s.ForecastRequest, Body(openapi_examples=request_examples("/forecast"))],
     ) -> s.ForecastResponse:
         """Forecast the hours that follow the last reading, with a prediction interval."""
         if body.scope == "building":
@@ -208,24 +200,15 @@ def _add_routes(app: FastAPI) -> None:
             points=[s.ForecastPoint(**row) for row in _records(table)],
         )
 
-    @app.post("/detect-anomalies", tags=["Analysis"], response_model=s.DetectResponse, responses=ERRORS)
+    @app.post(
+        "/detect-anomalies",
+        tags=["Analysis"],
+        response_model=s.DetectResponse,
+        responses=_responses("/detect-anomalies"),
+    )
     def detect(
         service: Service,
-        body: Annotated[
-            s.DetectRequest,
-            Body(
-                openapi_examples={
-                    "active": {
-                        "summary": "Everything that needs attention now",
-                        "value": {"active_only": True},
-                    },
-                    "leaks": {
-                        "summary": "All possible leaks of the hotel",
-                        "value": {"building_id": "HTL-01", "classifications": ["possible_leak"]},
-                    },
-                }
-            ),
-        ],
+        body: Annotated[s.DetectRequest, Body(openapi_examples=request_examples("/detect-anomalies"))],
     ) -> s.DetectResponse:
         """Return explained alerts for the stored data or for readings in the request."""
         if body.readings is not None:
@@ -240,37 +223,32 @@ def _add_routes(app: FastAPI) -> None:
         chosen.sort(key=lambda x: x.detected_at, reverse=True)
         return s.DetectResponse(count=len(chosen), skipped_meters=skipped, anomalies=[_anomaly(x) for x in chosen])
 
-    @app.post("/recommendations", tags=["Analysis"], response_model=list[s.RecommendationOut], responses=ERRORS)
+    @app.post(
+        "/recommendations",
+        tags=["Analysis"],
+        response_model=list[s.RecommendationOut],
+        responses=_responses("/recommendations"),
+    )
     def recommendations(
-        service: Service, body: Annotated[s.RecommendationRequest, Body()] = s.RecommendationRequest()
+        service: Service,
+        body: Annotated[
+            s.RecommendationRequest, Body(openapi_examples=request_examples("/recommendations"))
+        ] = s.RecommendationRequest(),
     ) -> list[s.RecommendationOut]:
         """Return ranked conservation actions with savings, costs, reasons and downsides."""
         items = service.recommendations(body.scenario.to_scenario())[: body.limit]
         fields = s.RecommendationOut.model_fields
         return [s.RecommendationOut(**{name: getattr(item, name) for name in fields}) for item in items]
 
-    @app.post("/optimize-district", tags=["Simulation"], response_model=s.OptimizeResponse, responses=ERRORS)
+    @app.post(
+        "/optimize-district",
+        tags=["Simulation"],
+        response_model=s.OptimizeResponse,
+        responses=_responses("/optimize-district"),
+    )
     def optimize(
         service: Service,
-        body: Annotated[
-            s.OptimizeRequest,
-            Body(
-                openapi_examples={
-                    "default": {"summary": "Expected day", "value": {}},
-                    "hot": {
-                        "summary": "Hot day with a mall event and a tight limit",
-                        "value": {
-                            "scenario": {
-                                "temperature_offset_c": 5,
-                                "visitors": 1500,
-                                "peak_limit_m3h": 36,
-                                "conservation_target_pct": 6,
-                            }
-                        },
-                    },
-                }
-            ),
-        ],
+        body: Annotated[s.OptimizeRequest, Body(openapi_examples=request_examples("/optimize-district"))],
     ) -> s.OptimizeResponse:
         """Compare the current schedule with the coordinated one for a simulated day."""
         analysis = service.analyze(body.scenario.to_scenario(), buildings=body.buildings)
@@ -301,8 +279,18 @@ def _add_routes(app: FastAPI) -> None:
             notice=SIMULATION_NOTICE,
         )
 
-    @app.post("/game-theory/analyze", tags=["Simulation"], response_model=s.GameResponse, responses=ERRORS)
-    def game(service: Service, body: Annotated[s.OptimizeRequest, Body()] = s.OptimizeRequest()) -> s.GameResponse:
+    @app.post(
+        "/game-theory/analyze",
+        tags=["Simulation"],
+        response_model=s.GameResponse,
+        responses=_responses("/game-theory/analyze"),
+    )
+    def game(
+        service: Service,
+        body: Annotated[
+            s.OptimizeRequest, Body(openapi_examples=request_examples("/game-theory/analyze"))
+        ] = s.OptimizeRequest(),
+    ) -> s.GameResponse:
         """Compare independent, centralized, cooperative and incentive-based behavior."""
         analysis = service.analyze(body.scenario.to_scenario(), buildings=body.buildings)
         result, regret = analysis.result, analysis.regret
@@ -340,9 +328,10 @@ def _add_routes(app: FastAPI) -> None:
             notice=SIMULATION_NOTICE,
         )
 
-    @app.post("/evaluate", tags=["Evaluation"], response_model=s.EvaluateResponse, responses=ERRORS)
+    @app.post("/evaluate", tags=["Evaluation"], response_model=s.EvaluateResponse, responses=_responses("/evaluate"))
     def evaluate(
-        service: Service, body: Annotated[s.EvaluateRequest, Body()] = s.EvaluateRequest()
+        service: Service,
+        body: Annotated[s.EvaluateRequest, Body(openapi_examples=request_examples("/evaluate"))] = s.EvaluateRequest(),
     ) -> s.EvaluateResponse:
         """Compute quality metrics for the loaded dataset.
 
@@ -361,8 +350,16 @@ def _add_routes(app: FastAPI) -> None:
 # --------------------------------------------------------------------------------------------------
 
 
-def _errors(*codes: int) -> dict[int | str, dict[str, Any]]:
-    return {code: ERRORS[code] for code in codes}
+def _responses(path: str, *errors: int) -> dict[int | str, dict[str, Any]]:
+    """Document the successful answer and the possible errors (default: all) of an endpoint, with examples."""
+    return success(path) | {
+        code: {
+            "model": s.ErrorResponse,
+            "description": ERRORS[code],
+            "content": {"application/json": {"example": {"error": ERROR_EXAMPLES[code]}}},
+        }
+        for code in errors or ERRORS
+    }
 
 
 def _records(frame: pd.DataFrame) -> list[dict[str, Any]]:

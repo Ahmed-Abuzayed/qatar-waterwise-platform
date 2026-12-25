@@ -88,6 +88,11 @@ Start `uvicorn` in the main folder of the project.
 
 The running app keeps the data in memory. Stop it with Ctrl+C and start it again.
 
+**The page `/docs` of the API stays white**
+
+The page loads its layout from the internet. The API itself also works without a connection, and the [API guide](api.md) has commands for the
+terminal.
+
 **The dashboard or the API cannot be opened from another computer**
 
 This is intended, because the prototype has no login. See [Security and privacy](architecture.md#security-and-privacy).

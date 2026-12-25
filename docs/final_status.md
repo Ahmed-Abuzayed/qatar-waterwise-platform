@@ -22,7 +22,7 @@ All parts of the brief are built and work together:
 - ranked actions, joint schedules for the district, and scenarios,
 - game theory: Nash equilibrium, price of anarchy, incentives, fair shares and their stability,
 - a learning agent in a separate simulation,
-- a dashboard with ten pages, an API with ten endpoints, a notebook, and containers for Docker,
+- a dashboard with ten pages, an [API](api.md) with ten endpoints, a notebook, and containers for Docker,
 - an evaluation that writes its own report, and automatic tests.
 
 ## Test results
@@ -33,11 +33,14 @@ Checked on Linux in new clones of this repository, with the commands from the RE
 |---|---|
 | Installation, data, database | Works in about a minute, also with the shortcuts of `make` |
 | Dashboard | All ten pages open without an error. The [demo script](demo_script.md) was followed step by step |
-| API | All ten endpoints and the page `/docs` answer |
-| `python -m pytest` | 359 passed, 0 failed |
+| API | All ten endpoints answer. The commands in the [API guide](api.md) return exactly the answers shown there |
+| `python -m pytest` | 382 passed, 0 failed, with Python 3.13 and with Python 3.12 |
+| `python -m pytest -m slow` | 1 passed. This test runs a small evaluation from start to end |
 | `python scripts/run_evaluation.py`, repeated | Same report and same tables. Raw values differ by less than one millionth |
+| `docker compose up --build` | Dashboard and API are ready after about a minute. A restart keeps the data |
+| `notebooks/walkthrough.ipynb` | Runs from start to end and gives the saved results again |
 
-The last round of checks found five more problems, which are fixed:
+The last round of checks found more problems, which are fixed:
 
 - One test left a changed energy price behind, and three later tests failed in the complete run. The tests now ignore local settings and leave none behind. They
   also pass in random order.
@@ -45,6 +48,9 @@ The last round of checks found five more problems, which are fixed:
 - The architecture guide said that the Isolation Forest adds little, without a measurement. The evaluation now includes a version without it.
 - GitHub's page garbled the ">" sign in four formulas.
 - Some texts of the dashboard were cut off on phones and at a window width of 1,280 pixels.
+- Data from another seed replaced the example files for the upload, and one test then failed. The examples now always stay the same.
+- A comparison with the brief showed two gaps: most endpoints of the API had no example answer, and the report did not mention the fairness across
+  buildings. Both were added.
 
 ## Evaluation results
 

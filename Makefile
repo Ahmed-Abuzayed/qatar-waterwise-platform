@@ -5,7 +5,7 @@ PYTHON ?= python3
 BIN := .venv/bin
 
 .DEFAULT_GOAL := help
-.PHONY: help install data database dashboard api test test-slow lint format evaluate evaluate-quick report docker clean
+.PHONY: help install data database dashboard api api-docs test test-slow lint format evaluate evaluate-quick report docker clean
 
 help: ## Show this list
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  make %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -28,6 +28,9 @@ dashboard: install ## Start the dashboard on http://localhost:8501
 
 api: install ## Start the API on http://localhost:8000/docs
 	$(BIN)/uvicorn src.waterwise.api.main:app --reload
+
+api-docs: install ## Refresh the examples in docs/api.md with new answers of the API
+	$(BIN)/python scripts/update_api_docs.py
 
 test: install ## Run the tests
 	$(BIN)/python -m pytest

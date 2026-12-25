@@ -1,0 +1,466 @@
+{
+ "/health": {
+  "answer": {
+   "status": "ok",
+   "version": "1.0.0",
+   "dataset": "Doha Mixed-Use District (synthetic)",
+   "first_reading": "2025-10-01T00:00:00",
+   "last_reading": "2026-09-30T23:00:00",
+   "notice": "Synthetic demonstration data. No real building, meter, tariff or utility record is used."
+  },
+  "shortened": {}
+ },
+ "/buildings": {
+  "answer": [
+   {
+    "building_id": "HTL-01",
+    "name": "District Hotel",
+    "building_type": "hotel",
+    "floor_area_m2": 24000.0,
+    "design_population": 520,
+    "description": "280-room hotel with restaurants, laundry and a pool deck.",
+    "zones": 2,
+    "is_synthetic": true
+   }
+  ],
+  "shortened": {
+   "": "1 of 6"
+  }
+ },
+ "/meters": {
+  "answer": [
+   {
+    "meter_id": "MTR-HTL-GR",
+    "zone_id": "HTL-GR",
+    "zone_name": "Guest rooms",
+    "zone_kind": "indoor",
+    "building_id": "HTL-01",
+    "building_name": "District Hotel",
+    "building_type": "hotel",
+    "resolution_l": 10.0,
+    "max_flow_lph": 30000.0
+   },
+   {
+    "meter_id": "MTR-HTL-PD",
+    "zone_id": "HTL-PD",
+    "zone_name": "Podium (kitchens, laundry, public areas)",
+    "zone_kind": "indoor",
+    "building_id": "HTL-01",
+    "building_name": "District Hotel",
+    "building_type": "hotel",
+    "resolution_l": 10.0,
+    "max_flow_lph": 25000.0
+   }
+  ],
+  "shortened": {}
+ },
+ "/readings": {
+  "answer": {
+   "count": 2,
+   "limit": 2,
+   "offset": 0,
+   "readings": [
+    {
+     "timestamp": "2026-09-30T06:00:00",
+     "building_id": "HTL-01",
+     "zone_id": "HTL-GR",
+     "meter_id": "MTR-HTL-GR",
+     "consumption_l": 10690.0,
+     "occupancy": 376.0,
+     "temperature_c": 31.3,
+     "humidity_pct": 62.0,
+     "irrigation_on": 0,
+     "cleaning_on": 0,
+     "event_flag": 0,
+     "meter_status": "ok"
+    },
+    {
+     "timestamp": "2026-09-30T07:00:00",
+     "building_id": "HTL-01",
+     "zone_id": "HTL-GR",
+     "meter_id": "MTR-HTL-GR",
+     "consumption_l": 13700.0,
+     "occupancy": 363.0,
+     "temperature_c": 32.7,
+     "humidity_pct": 60.0,
+     "irrigation_on": 0,
+     "cleaning_on": 0,
+     "event_flag": 0,
+     "meter_status": "ok"
+    }
+   ]
+  },
+  "shortened": {}
+ },
+ "/forecast": {
+  "answer": {
+   "horizon": "day",
+   "scope": "district",
+   "scope_id": null,
+   "model": "blend",
+   "origin_time": "2026-09-30T23:00:00",
+   "interval_level": 0.9,
+   "total_predicted_m3": 654.741,
+   "points": [
+    {
+     "target_time": "2026-10-01T00:00:00",
+     "predicted_l": 9068.42,
+     "lower_l": 8224.03,
+     "upper_l": 10408.4
+    },
+    {
+     "target_time": "2026-10-01T01:00:00",
+     "predicted_l": 6703.2,
+     "lower_l": 6071.15,
+     "upper_l": 7706.25
+    },
+    {
+     "target_time": "2026-10-01T02:00:00",
+     "predicted_l": 5819.32,
+     "lower_l": 5231.29,
+     "upper_l": 6752.51
+    }
+   ]
+  },
+  "shortened": {
+   "points": "3 of 24"
+  }
+ },
+ "/detect-anomalies": {
+  "answer": {
+   "count": 1,
+   "skipped_meters": {},
+   "anomalies": [
+    {
+     "anomaly_id": "ANM-0057",
+     "building_id": "HTL-01",
+     "zone_id": "HTL-GR",
+     "meter_id": "MTR-HTL-GR",
+     "classification": "possible_leak",
+     "classification_label": "Possible leak",
+     "cause": "rising_night_flow",
+     "severity": "high",
+     "status": "active",
+     "start_time": "2026-09-19T01:00:00",
+     "detected_at": "2026-09-23T03:00:00",
+     "end_time": "2026-10-01T00:00:00",
+     "duration_h": 287.0,
+     "abnormal_l_per_day": 10265.2,
+     "leak_probability": 0.993152,
+     "confidence": "high",
+     "methods": [
+      "residual_spike",
+      "continuous_night_flow",
+      "cusum_drift"
+     ],
+     "title": "Possible leak: night flow is rising in Guest rooms",
+     "explanation": "Night flow rose slowly to about 1,840 liters per hour over 12 nights, while 1,420 is normal for these conditions. Occupancy was at its usual level (308 people, normally 293). Weather and scheduled work do not explain the increase. This pattern is consistent with a possible leak in Guest rooms. Estimated abnormal use: 10,300 liters per day.",
+     "evidence": [
+      {
+       "observation": "Night flow",
+       "value": "1,844 L/h",
+       "normal": "1,416 L/h"
+      },
+      {
+       "observation": "Nights affected",
+       "value": "12",
+       "normal": "0"
+      },
+      {
+       "observation": "People present",
+       "value": "308",
+       "normal": "293"
+      }
+     ],
+     "recommended_action": "Inspect toilets, risers and plant connections in Guest rooms between 01:00 and 05:00, when normal flow is lowest. Close the zone valve briefly: if the meter keeps counting, the leak is between meter and valve."
+    }
+   ]
+  },
+  "shortened": {
+   "evidence": "3 of 5"
+  }
+ },
+ "/recommendations": {
+  "answer": [
+   {
+    "priority": 1,
+    "action": "fix_controller",
+    "title": "Correct the irrigation controller of Irrigation Zone 2 (central park)",
+    "building_id": "LND-01",
+    "zone_id": "IRR-Z2",
+    "anomaly_id": "ANM-0060",
+    "water_saving_l_per_day": 27570.0,
+    "cost_saving_qar_per_day": 181.893,
+    "peak_reduction_lph": 0.0,
+    "implementation_cost_qar": 200.0,
+    "payback_days": 1.09955,
+    "disruption": "none",
+    "confidence": "high",
+    "reason": "Do this first, because it has the highest estimated water loss of all open findings, the assumed cost is low and occupants are not affected. Unscheduled cycles use about 27,600 liters on each day they occur.",
+    "downside": "If somebody irrigated on purpose, for example for new plants, the plants may need another plan.",
+    "estimate_basis": "Measured flow minus expected flow of the alert. The saving is only real if the finding is right."
+   }
+  ],
+  "shortened": {}
+ },
+ "/optimize-district": {
+  "answer": {
+   "date": "2026-10-01T00:00:00",
+   "before": {
+    "regime": "current",
+    "label": "Current schedule",
+    "water_m3": 596.957,
+    "water_saved_pct": 0.0,
+    "peak_m3h": 52.2469,
+    "peak_reduction_pct": 0.0,
+    "peak_hour": 6,
+    "hours_over_limit": 2,
+    "energy_kwh": 2387.83,
+    "energy_cost_qar": 384.694,
+    "disruption_qar": 0.0,
+    "total_cost_qar": 4432.86,
+    "improvement_share": 0.0,
+    "limit_kept_share": 0.0,
+    "fairness": null
+   },
+   "after": {
+    "regime": "centralized",
+    "label": "Centralized optimization",
+    "water_m3": 567.012,
+    "water_saved_pct": 5.01624,
+    "peak_m3h": 27.153,
+    "peak_reduction_pct": 48.0294,
+    "peak_hour": 0,
+    "hours_over_limit": 0,
+    "energy_kwh": 2268.05,
+    "energy_cost_qar": 326.892,
+    "disruption_qar": 228.598,
+    "total_cost_qar": 4187.16,
+    "improvement_share": 1.0,
+    "limit_kept_share": 1.0,
+    "fairness": 0.94083
+   },
+   "target_pct": 5.0,
+   "target_reached": true,
+   "largest_possible_saving_pct": 7.95663,
+   "confidence": "high",
+   "load_before_m3h": [
+    8.47499,
+    6.0528,
+    5.15527
+   ],
+   "load_after_m3h": [
+    27.153,
+    26.9475,
+    26.8713
+   ],
+   "schedule": [
+    {
+     "task_id": "cleaning:HTL-PD",
+     "building_id": "HTL-01",
+     "task": "Laundry and washdown",
+     "current_m3h": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "proposed_m3h": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "findings": [
+    "Today's schedule peaks at 52.2 m3 per hour at 06:00 and is above the shared limit of 45 m3 per hour for 2 hours."
+   ],
+   "notice": "Simulated result for a fictional district. It supports decisions and does not control any equipment."
+  },
+  "shortened": {
+   "load_before_m3h": "3 of 24",
+   "load_after_m3h": "3 of 24",
+   "schedule": "1 of 13",
+   "current_m3h": "3 of 24",
+   "proposed_m3h": "3 of 24",
+   "findings": "1 of 7"
+  }
+ },
+ "/game-theory/analyze": {
+  "answer": {
+   "date": "2026-10-01T00:00:00",
+   "price_of_anarchy": 1.01015,
+   "cooperative_gain_qar": 42.5156,
+   "equilibrium_deviation_bound_qar": 3e-06,
+   "superadditive": true,
+   "chosen_allocation": "shapley",
+   "regimes": [
+    {
+     "regime": "current",
+     "label": "Current schedule",
+     "water_m3": 596.957,
+     "water_saved_pct": 0.0,
+     "peak_m3h": 52.2469,
+     "peak_reduction_pct": 0.0,
+     "peak_hour": 6,
+     "hours_over_limit": 2,
+     "energy_kwh": 2387.83,
+     "energy_cost_qar": 384.694,
+     "disruption_qar": 0.0,
+     "total_cost_qar": 4432.86,
+     "improvement_share": 0.0,
+     "limit_kept_share": 0.0,
+     "fairness": null
+    }
+   ],
+   "utilities": [
+    {
+     "regime": "current",
+     "player_id": "HTL-01",
+     "player": "District Hotel",
+     "cost_qar": 1277.08,
+     "gain_qar": 0.0
+    },
+    {
+     "regime": "current",
+     "player_id": "RES-01",
+     "player": "Residential Tower A",
+     "cost_qar": 680.716,
+     "gain_qar": 0.0
+    },
+    {
+     "regime": "current",
+     "player_id": "RES-02",
+     "player": "Residential Tower B",
+     "cost_qar": 493.963,
+     "gain_qar": 0.0
+    }
+   ],
+   "allocations": [
+    {
+     "method": "proportional",
+     "label": "Proportional to use",
+     "stable": false,
+     "largest_group_gain_from_leaving_qar": 7.66889,
+     "gains_qar": {
+      "HTL-01": 12.3706,
+      "RES-01": 6.61972,
+      "RES-02": 4.80371,
+      "SCH-01": 2.20867,
+      "MAL-01": 9.3386,
+      "LND-01": 7.17429,
+      "OPERATOR": 0.0
+     },
+     "transfers_qar": {
+      "HTL-01": 9.1558,
+      "RES-01": 4.65892,
+      "RES-02": 3.64217,
+      "SCH-01": 2.05518,
+      "MAL-01": 5.21013,
+      "LND-01": 34.4228,
+      "OPERATOR": -59.145
+     }
+    },
+    {
+     "method": "nash_bargaining",
+     "label": "Nash bargaining",
+     "stable": false,
+     "largest_group_gain_from_leaving_qar": 4.13322,
+     "gains_qar": {
+      "HTL-01": 6.07366,
+      "RES-01": 6.07366,
+      "RES-02": 6.07366,
+      "SCH-01": 6.07366,
+      "MAL-01": 6.07366,
+      "LND-01": 6.07366,
+      "OPERATOR": 6.07366
+     },
+     "transfers_qar": {
+      "HTL-01": 2.85882,
+      "RES-01": 4.11286,
+      "RES-02": 4.91212,
+      "SCH-01": 5.92016,
+      "MAL-01": 1.94519,
+      "LND-01": 33.3222,
+      "OPERATOR": -53.0713
+     }
+    },
+    {
+     "method": "shapley",
+     "label": "Shapley value",
+     "stable": true,
+     "largest_group_gain_from_leaving_qar": -1.12338,
+     "gains_qar": {
+      "HTL-01": 5.03377,
+      "RES-01": 2.74489,
+      "RES-02": 2.05672,
+      "SCH-01": 1.12338,
+      "MAL-01": 3.71521,
+      "LND-01": 13.9778,
+      "OPERATOR": 13.8638
+     },
+     "transfers_qar": {
+      "HTL-01": 1.81892,
+      "RES-01": 0.784086,
+      "RES-02": 0.895172,
+      "SCH-01": 0.969879,
+      "MAL-01": -0.413262,
+      "LND-01": 41.2264,
+      "OPERATOR": -45.2812
+     }
+    }
+   ],
+   "regret": [
+    {
+     "plan": "Keep the current schedule",
+     "regret_qar": {
+      "As expected": 245.697,
+      "Hot day (+5 °C)": 273.581,
+      "Mall event (+1,500 visitors)": 332.806,
+      "Quiet day (-20% people)": 185.102
+     },
+     "worst_regret_qar": 332.806,
+     "chosen": false
+    }
+   ],
+   "findings": [
+    "Today's schedule peaks at 52.2 m3 per hour at 06:00 and is above the shared limit of 45 m3 per hour for 2 hours."
+   ],
+   "notice": "Simulated result for a fictional district. It supports decisions and does not control any equipment."
+  },
+  "shortened": {
+   "regimes": "1 of 5",
+   "utilities": "3 of 35",
+   "regret": "1 of 5",
+   "findings": "1 of 7"
+  }
+ },
+ "/evaluate": {
+  "answer": {
+   "dataset": "Doha Mixed-Use District (synthetic)",
+   "metrics": [
+    {
+     "component": "forecasting",
+     "subject": "pooled/hour/seasonal_naive",
+     "metric": "mae",
+     "value": 352.503
+    },
+    {
+     "component": "forecasting",
+     "subject": "pooled/hour/seasonal_naive",
+     "metric": "rmse",
+     "value": 827.033
+    },
+    {
+     "component": "forecasting",
+     "subject": "pooled/hour/seasonal_naive",
+     "metric": "mape",
+     "value": 16.4054
+    }
+   ],
+   "notice": "Synthetic demonstration data. No real building, meter, tariff or utility record is used."
+  },
+  "shortened": {
+   "metrics": "3 of 180"
+  }
+ }
+}

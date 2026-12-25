@@ -198,7 +198,8 @@ The answer, shortened to the first hour:
 | `POST /game-theory/analyze` | Equilibrium, sharing rules and regret |
 | `POST /evaluate` | Accuracy on the loaded data |
 
-The API only reads data and runs simulations. It has no login, so keep it on your own computer.
+The [API guide](docs/api.md) shows a request and a real answer for every endpoint. The API only reads data and runs simulations. It has no login, so
+keep it on your own computer.
 
 ## Your own data
 
@@ -221,7 +222,7 @@ src/waterwise/        Python package
   reinforcement_learning/  simulated environment and agent
   evaluation/           studies, charts and report
   api/                  FastAPI service
-scripts/              create data, create database, run the evaluation
+scripts/              create data, create database, run the evaluation, update the API guide
 notebooks/            guided tour through the analysis
 tests/                automated tests
 evaluation/           published results and charts
@@ -253,6 +254,7 @@ python scripts/run_evaluation.py
 | [Methodology and limitations](docs/methodology_limitations.md) | Exact and heuristic methods, what was not tested |
 | [Architecture](docs/architecture.md) | Code structure, database, design decisions, security |
 | [Data dictionary](docs/data_dictionary.md) | Files, columns, tables, example queries, sources |
+| [API guide](docs/api.md) | Rules, errors, one request and one real answer for every endpoint |
 | [Reproducibility](docs/reproducibility.md) | Seeds, versions, running times |
 | [Troubleshooting](docs/troubleshooting.md) | Common problems |
 | [Demo script](docs/demo_script.md) | Five-minute presentation and likely questions |

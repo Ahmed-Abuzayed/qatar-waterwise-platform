@@ -34,6 +34,9 @@ The evaluation replaces the published results. Two variants leave them alone:
 | `python scripts/run_evaluation.py --quick` | A small run of about one minute in `evaluation/quick`. Its numbers are too noisy to be published |
 | `python scripts/run_evaluation.py --report-only` | Rebuilds charts and texts from the saved results without new calculations |
 
+The answers in the [API guide](api.md) are saved results too. `python scripts/update_api_docs.py` replaces them with new answers for the default
+dataset.
+
 ## What makes the results repeatable
 
 - **Fixed random numbers.** Every random process has a seed.

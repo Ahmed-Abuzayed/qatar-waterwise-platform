@@ -17,7 +17,7 @@ from ..data.events import EVENT_LABELS, OCCUPANCY_SPIKE, SENSOR_DROPOUT, SENSOR_
 from ..forecasting.features import HORIZON_LABELS, HORIZONS
 from ..forecasting.models import BLEND, MODEL_LABELS, SEASONAL_NAIVE
 from ..game_theory.cooperative import SHAPLEY
-from ..game_theory.regimes import CENTRALIZED, CURRENT, INDEPENDENT, REGIMES
+from ..game_theory.regimes import CENTRALIZED, COOPERATIVE, CURRENT, INCENTIVE, INDEPENDENT, REGIMES
 from ..reinforcement_learning.environment import COMPONENTS
 from ..reinforcement_learning.policies import COORDINATED_RULES, FIXED, GREEDY, PLANNER, Q_LEARNING, RULES
 from .coordination_study import PERFECT
@@ -733,6 +733,7 @@ computed equilibrium is exact for practical purposes.
 - **Incentives.** One published hourly charge with a saving bonus reaches {_pct(100 * c["incentive_share_mean"])} of the possible
   improvement without anybody controlling the buildings. The operator in the simulation knows the costs of all buildings
   when it sets the charge. A real operator does not, so this is an upper limit.
+- **Fairness across buildings.** {_fairness_text(r)}
 
 ### Sharing the gain
 
@@ -759,6 +760,27 @@ The demonstration day with other assumptions:
 
 {_assumption_text(r)}
 """
+
+
+def _fairness_text(r: SavedResults) -> str:
+    """How equal the gains of the buildings are, and why the most equal plan can still fail."""
+    index = r.tables["coordination_effects"].set_index("approach")["fairness"]
+    text = (
+        "Jain's index measures how equal the gains are, each as a share of the cost of the building. 1 means\n"
+        f"  equal. The average is {index[INDEPENDENT]:.2f} for independent decisions, {index[CENTRALIZED]:.2f} for the "
+        f"centralized plan, {index[COOPERATIVE]:.2f} for the\n"
+        f"  cooperative allocation and {index[INCENTIVE]:.2f} with incentives."
+    )
+    gains = r.tables["example_day_utilities"].set_index(["regime", "player"])["gain_qar"]
+    alone, central = gains[INDEPENDENT], gains[CENTRALIZED]
+    player = (alone - central).idxmax()
+    if alone[player] - central[player] > 0.5:
+        text += (
+            " Equal gains are not enough for an agreement: on the\n"
+            f"  demonstration day, {player} would gain {central[player]:.0f} QAR under the centralized plan, but "
+            f"{alone[player]:.0f} QAR alone."
+        )
+    return text
 
 
 def _assumption_text(r: SavedResults) -> str:

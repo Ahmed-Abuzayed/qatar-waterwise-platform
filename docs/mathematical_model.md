@@ -98,7 +98,8 @@ The horizons are 1, 24 and 168 hours. A forecast for hour $`t`$ only uses readin
 
 **Inputs:** lagged use, same-hour averages, recent daily and weekly level, calendar, announced events, planned irrigation and cleaning,
 expected occupancy and expected weather. Expected occupancy is the average of the same hour of the week in the last four weeks. Expected
-weather is the average of the last three days, not a weather forecast.
+weather is the average of the last three days, not a weather forecast. The building type is not a separate input: the regression has one
+model per meter, and the boosting model gets the meter as a category.
 
 | Model | Description |
 |---|---|

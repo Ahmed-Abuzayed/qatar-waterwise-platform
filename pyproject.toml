@@ -34,7 +34,7 @@ dev = ["pytest>=9", "pytest-cov>=7", "httpx2>=2.10", "ruff>=0.14"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-waterwise = ["py.typed"]
+waterwise = ["py.typed", "api/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -351,6 +351,10 @@ computed equilibrium is exact for practical purposes.
 - **Incentives.** One published hourly charge with a saving bonus reaches 99.9% of the possible
   improvement without anybody controlling the buildings. The operator in the simulation knows the costs of all buildings
   when it sets the charge. A real operator does not, so this is an upper limit.
+- **Fairness across buildings.** Jain's index measures how equal the gains are, each as a share of the cost of the building. 1 means
+  equal. The average is 0.68 for independent decisions, 0.88 for the centralized plan, 0.69 for the
+  cooperative allocation and 0.63 with incentives. Equal gains are not enough for an agreement: on the
+  demonstration day, Landscape Services would gain 35 QAR under the centralized plan, but 62 QAR alone.
 
 ### Sharing the gain
 

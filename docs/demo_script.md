@@ -88,6 +88,10 @@ some alerts earlier. The [evaluation](evaluation_report.md#is-the-combination-wo
 No. It means that independent decisions are only 1.0% more expensive than the best plan, because most of the cost is water that is needed anyway.
 Coordination still matters: it lowers the peak and saves more water.
 
+**Why does the fair split have a lower fairness index than the central plan?**
+The index only measures how equal the gains are. Landscape Services can move more of its water use than any other owner, so it contributes the
+most and gets the most. Under the central plan without payments it would gain less than alone and have no reason to join.
+
 **Did reinforcement learning help?**
 The agent beat simple rules, but not rules that use the coordinated plan. For this problem a short rule is the better choice.
 

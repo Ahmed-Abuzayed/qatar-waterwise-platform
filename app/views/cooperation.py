@@ -35,7 +35,8 @@ TERMS = {
     "Nash bargaining": "The split that rational partners would agree on if all have the same power and nothing to gain without a deal.",
     "Stable split": "No group of players would gain more by leaving and working together alone. Experts call this set the core.",
     "Minimax regret": "Choose the plan whose worst disappointment is smallest, compared with the best plan for each possible day.",
-    "Fairness index": "Jain's index of the relative gains of the owners. 1 means that all gain the same share of their own cost.",
+    "Fairness index": "Jain's index of the relative gains of the owners. 1 means that all gain the same share of their own cost. "
+    "Equal is not always fair, because some owners contribute more than others.",
 }
 
 w = service()
@@ -69,8 +70,11 @@ with st.grid(4, min_column_width=235):
                 columns=2,
                 min_width=80,
             )
+less_equal = table.loc[COOPERATIVE, "fairness"] < central["fairness"]
 st.caption(
-    "Changes compared with the current schedule. The net benefit is per day and includes the assumed cost of disruption."
+    "Changes compared with the current schedule. The net benefit is per day and includes the assumed cost of disruption. "
+    "Fairness shows how equal the gains are: 1 means that every owner saves the same share of their cost."
+    + (" The cooperative split is less equal on purpose: owners who contribute more get more." if less_equal else "")
 )
 
 # ----- load and findings ---------------------------------------------------------------------------------------------

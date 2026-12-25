@@ -57,7 +57,7 @@ The hidden truth of the simulator has only one arrow, and it goes to the evaluat
 | `waterwise.evaluation` | All studies, charts, report |
 | `waterwise.pipeline` | Creates the database and trains the models |
 | `waterwise.service` | One object with all analyses for the dashboard, the API and the scripts |
-| `waterwise.api` | FastAPI routes and schemas |
+| `waterwise.api` | FastAPI routes, schemas and examples. See the [API guide](api.md) |
 
 `app/` contains the dashboard: one file per page in `app/views` and shared charts and components in `app/ui`. It contains no analysis code of
 its own.
@@ -118,7 +118,8 @@ erDiagram
 
 ## Security and privacy
 
-- The project needs no API key, no account and no internet connection after the installation.
+- The project needs no API key and no account. After the installation it works without an internet connection, except for the layout of the API page
+  `/docs`.
 - The dashboard and the API have **no login**. With the documented commands, both only answer on your own computer, also in Docker. Do not put the app
   on a public server without adding authentication.
 - Neither part can control equipment. There is no connection to valves, pumps or controllers.

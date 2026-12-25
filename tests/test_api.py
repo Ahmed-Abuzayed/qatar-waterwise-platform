@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import json
+
 import pandas as pd
 import pytest
+from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
+from pydantic import TypeAdapter
+from scripts.update_api_docs import guide_block
 
 from waterwise.api.app import create_app
-from waterwise.config import SYNTHETIC_DATA_NOTICE, Settings
+from waterwise.api.examples import ERROR_EXAMPLES, EXAMPLES, Example, saved_answers
+from waterwise.config import PROJECT_ROOT, SYNTHETIC_DATA_NOTICE, Settings
 from waterwise.service import WaterWise
 
 
@@ -30,8 +36,8 @@ def test_health_without_database(tmp_path) -> None:
     assert client.get("/health").json()["status"] == "database_missing"
     response = client.get("/buildings")
     assert response.status_code == 503
-    assert error_code(response) == "database_not_ready"
-    assert "initialize_database.py" in response.json()["error"]["message"]
+    assert response.json() == {"error": ERROR_EXAMPLES[503]}
+    assert "initialize_database.py" in ERROR_EXAMPLES[503]["message"]
 
 
 def test_root_leads_to_the_documentation(client: TestClient) -> None:
@@ -214,6 +220,47 @@ def test_evaluation_covers_all_components(client: TestClient) -> None:
     assert set(table["component"]) == {"forecasting", "anomaly_detection", "optimization", "game_theory"}
     recall = table[(table["component"] == "anomaly_detection") & (table["metric"] == "recall")]["value"].item()
     assert 0.0 <= recall <= 1.0
+
+
+# ----- documentation -----------------------------------------------------------------------------------------
+
+
+def test_every_endpoint_documents_a_request_and_an_answer(client: TestClient) -> None:
+    for path, methods in client.get("/openapi.json").json()["paths"].items():
+        for operation in methods.values():
+            assert operation["responses"]["200"]["content"]["application/json"]["example"], path
+            if "requestBody" in operation:
+                assert operation["requestBody"]["content"]["application/json"]["examples"], path
+
+
+@pytest.mark.parametrize("example", EXAMPLES, ids=lambda x: f"{x.path} {x.summary}")
+def test_example_requests_are_accepted(client: TestClient, example: Example) -> None:
+    assert client.request(example.method, example.url, json=example.body).status_code == 200
+
+
+def test_example_answers_fit_the_response_models(client: TestClient) -> None:
+    """Fails if a field changes and the saved answers do not."""
+    models = {route.path: route.response_model for route in client.app.routes if isinstance(route, APIRoute)}
+    assert set(saved_answers()) == {x.path for x in EXAMPLES}
+    for path, saved in saved_answers().items():
+        model = TypeAdapter(models[path])
+        assert model.dump_python(model.validate_python(saved["answer"]), mode="json") == saved["answer"], path
+
+
+def test_error_examples_are_real_messages(client: TestClient) -> None:
+    wrong_period = client.get("/readings", params={"start": "2026-06-01", "end": "2026-05-01"})
+    unknown_building = client.get("/meters", params={"building_id": "NOPE"})
+    assert wrong_period.json() == {"error": ERROR_EXAMPLES[400]}
+    assert unknown_building.json() == {"error": ERROR_EXAMPLES[404]}
+
+
+def test_api_guide_is_up_to_date(client: TestClient) -> None:
+    guide = (PROJECT_ROOT / "docs" / "api.md").read_text(encoding="utf-8")
+    assert guide_block(client.app.openapi(), saved_answers()) in guide
+    assert json.dumps({"error": ERROR_EXAMPLES[404]}) in guide
+
+
+# ----- errors ------------------------------------------------------------------------------------------------
 
 
 def test_unexpected_errors_do_not_leak_details(service, monkeypatch) -> None:
