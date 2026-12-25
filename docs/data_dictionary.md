@@ -162,7 +162,7 @@ SQLite by default, defined with SQLAlchemy in `src/waterwise/database/models.py`
 | `game_theory_results` | 5 | Results of the current schedule and of the four ways to run the district |
 | `building_utilities` | 35 | Cost and gain of every participant |
 | `savings_allocations` | 21 | Shares by the three sharing rules |
-| `evaluation_runs` | 230 | Metrics of the published evaluation |
+| `evaluation_runs` | 0 | Metrics of evaluation runs. `python scripts/run_evaluation.py` adds 230 rows |
 | `dataset_info` | 5 | Label, seed, size and status of the dataset |
 
 The tables are linked by foreign keys, which the database enforces. The [architecture](architecture.md#database) shows them in a diagram.

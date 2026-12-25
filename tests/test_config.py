@@ -52,12 +52,11 @@ def test_relative_database_path_starts_at_the_project_folder(load, tmp_path) -> 
 
 
 def test_env_file_does_not_override_real_variables(load, tmp_path, monkeypatch) -> None:
-    monkeypatch.delenv("WATERWISE_ENERGY_PRICE", raising=False)
+    monkeypatch.delenv("WATERWISE_ENERGY_PRICE")
     (tmp_path / ".env").write_text("# comment\nWATERWISE_SEED=1\nWATERWISE_ENERGY_PRICE='0.3'\n", encoding="utf-8")
     settings = load(SEED="5")
     assert settings.seed == 5
     assert settings.economics.energy_price_qar_per_kwh == 0.3
-    monkeypatch.delenv("WATERWISE_ENERGY_PRICE")
 
 
 @pytest.mark.parametrize(("name", "value"), [("SEED", "abc"), ("WATER_PRICE", "free"), ("ENERGY_PRICE", "-1")])

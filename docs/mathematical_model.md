@@ -140,9 +140,9 @@ an alert. With $`x_t = u_t - \hat u_t`$, the excess, it runs three families of m
 | Rules | Missing data | 3 hours without a reading |
 | Rules | Stuck sensor | 6 equal values while real use would change |
 | Rules | Irrigation off schedule | flow above 100 L/h and 1% of the design flow for 2 hours |
-| Rules | Use in an empty building | occupancy below 30% and $`x_t > \max(3\sigma_t,\ 0.35\,\hat u_t + 150)`$ for 4 hours |
-| Rules | Continuous night flow | $`x_t > \max(120,\ 0.3\,\hat u_t,\ 1.6\,\sigma_t)`$ for 3 hours between 01:00 and 05:00 |
-| Statistics | Residual control chart | $`x_t > 4\sigma_t`$ and $`x_t > \max(250,\ 0.2\,\hat u_t)`$ for 2 hours |
+| Rules | Use in an empty building | occupancy below 30% and $`x_t \gt \max(3\sigma_t,\ 0.35\,\hat u_t + 150)`$ for 4 hours |
+| Rules | Continuous night flow | $`x_t \gt \max(120,\ 0.3\,\hat u_t,\ 1.6\,\sigma_t)`$ for 3 hours between 01:00 and 05:00 |
+| Statistics | Residual control chart | $`x_t \gt 4\sigma_t`$ and $`x_t \gt \max(250,\ 0.2\,\hat u_t)`$ for 2 hours |
 | Statistics | CUSUM chart on night flow | see below |
 | Machine learning | Isolation Forest | 7 scale-free features, above the 99.5% quantile of its training scores for 3 hours with support or 8 hours alone |
 

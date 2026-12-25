@@ -57,8 +57,9 @@ with st.grid(4, min_column_width=210):
         f"{qar(sum(r.cost_saving_qar_per_day for r in urgent))} per day",
         delta_color="off",
         delta_arrow="off",
-        delta_description=f"with {plural(sum(r.water_saving_l_per_day > 0 for r in urgent), 'repair')}",
+        delta_description=plural(sum(r.water_saving_l_per_day > 0 for r in urgent), "repair"),
         border=True,
+        height="stretch",
         help="Per day, as long as the problems are not fixed. The savings are only real if the alerts are right.",
     )
     st.metric(
@@ -69,6 +70,7 @@ with st.grid(4, min_column_width=210):
         delta_arrow="off",
         delta_description=f"on {day(analysis.day.date)}",
         border=True,
+        height="stretch",
         help="Water saved by the coordinated schedule on the coming day, compared with the current schedule.",
     )
     st.metric(
@@ -78,6 +80,7 @@ with st.grid(4, min_column_width=210):
         delta_color="inverse",
         delta_description=f"from {number(today.peak)} m\u00b3/h",
         border=True,
+        height="stretch",
         help=f"Highest hour of the coming day. The shared limit is {number(today.peak_limit)} m\u00b3 per hour.",
     )
     st.metric(
@@ -87,6 +90,7 @@ with st.grid(4, min_column_width=210):
         delta_color="inverse",
         delta_description=f"from {qar(today.energy_cost)}",
         border=True,
+        height="stretch",
         help=(
             f"Energy for supply and pumping per day: {number(plan.energy_kwh_per_m3, 1)} kWh per m\u00b3 at a simulated hourly "
             "price. It is a proxy, not an electricity bill."

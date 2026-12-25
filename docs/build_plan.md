@@ -44,8 +44,8 @@ The working plan for Qatar WaterWise, updated after every major stage. The resul
 - [x] 14. Full evaluation
 - [x] 15. Visual design
 - [x] 16. Documentation and portfolio texts
-- [ ] 17. Final end-to-end test
-- [ ] 18. Final status report
+- [x] 17. Final end-to-end test
+- [x] 18. Final status report
 
 ## Progress log
 
@@ -63,6 +63,7 @@ Work took place on 24 and 25 December 2026.
 | Dashboard | Cut-off tables, overlapping labels, cards too narrow on tablets and phones | Fixed after looking at every page in light and dark mode and on small screens |
 | Containers | Rounding showed 99.96% as 100% | Two more digits near 100% |
 | Documentation | A database made from another seed stored the wrong seed. The API sent 14 digits for estimates | The seed is saved with the data. The API rounds to six digits |
+| Final test in new clones | Three tests failed only in the complete run, because an earlier test left a changed price behind. The dashboard answered the whole network. Some texts were cut off on small screens | Tests are independent of each other and of local settings. The dashboard only answers on your own computer. Texts wrap |
 
 After each stage the tests were run and the errors were fixed before the next stage started. The commit history of this repository starts when most of the
 analysis was already finished.

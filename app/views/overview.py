@@ -89,6 +89,7 @@ with st.grid(3, min_column_width=230):
         delta_color="inverse" if abs(today.deviation_pct) >= 3 else "off",
         delta_description=f"vs {m3(today.expected_l)} expected",
         border=True,
+        height="stretch",
         help=(
             "Expected use comes from a demand model with people, weather and schedules as inputs."
             + (
@@ -106,6 +107,7 @@ with st.grid(3, min_column_width=230):
         delta_color="off",
         delta_description="vs the last 24 hours",
         border=True,
+        height="stretch",
     )
     over = today.peak_lph / limit_lph - 1
     st.metric(
@@ -115,6 +117,7 @@ with st.grid(3, min_column_width=230):
         delta_color="inverse",
         delta_description=f"vs limit of {limit} at {today.peak_time:%H:%M}",
         border=True,
+        height="stretch",
         help="The shared limit is an assumption of the simulation.",
     )
     st.metric(
@@ -124,6 +127,7 @@ with st.grid(3, min_column_width=230):
         delta_color="inverse",
         delta_arrow="off",
         border=True,
+        height="stretch",
     )
     st.metric(
         "Avoidable use",
@@ -133,6 +137,7 @@ with st.grid(3, min_column_width=230):
         delta_arrow="off",
         delta_description="per day, estimated",
         border=True,
+        height="stretch",
         help="Sum of the abnormal use of all open alerts. It is only avoidable if the findings are right.",
     )
     st.metric(
@@ -143,6 +148,7 @@ with st.grid(3, min_column_width=230):
         delta_arrow="off",
         delta_description=f"in {days} days, estimated",
         border=True,
+        height="stretch",
         help=(
             "Estimate for slow leaks, open valves and wrong irrigation programs that ended in the period. It assumes that each "
             "loss would have gone on until today, for at most 30 days. Sudden breaks are not counted."

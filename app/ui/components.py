@@ -168,6 +168,11 @@ STYLE = """
 [data-testid="stCardLabel"] [data-testid="stMarkdownContainer"], [data-testid="stCardLabel"] p { line-height: 1.45; }
 [data-testid="stMetricLabel"] p { font-size: 0.86rem; }
 [data-testid="stTable"] [data-testid="stMarkdownContainer"] { max-width: none; }
+/* Long card titles and captions continue on the next line instead of ending in "...". */
+[data-testid="stCardLabel"] .stMarkdownEllipsis, [data-testid="stCardLabel"] .stMarkdownEllipsis p { white-space: normal; }
+[data-testid="stCardCaption"] { -webkit-line-clamp: none; }
+/* In a narrow metric, the note moves below the change. */
+[data-testid="stMetric"] div:has(> [data-testid="stMetricDelta"]) { flex-wrap: wrap; }
 /* White text on the lighter blue of the dark theme would be hard to read. */
 [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primary"]:is(:hover, :focus, :active) {
   color: light-dark(#ffffff, #0b1016);

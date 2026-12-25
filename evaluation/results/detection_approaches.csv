@@ -1,7 +1,7 @@
-approach,label,events,alerts,precision,recall,f1,median_delay_h,mean_delay_h,false_alerts,false_alerts_per_meter_month,class_accuracy,spikes,spikes_explained,spikes_escalated
-threshold,Simple threshold (mean + 3 SD),160,315,0.453968,0.81875,0.584083,2,27.6641,172,0.179089,0.89313,48,0.916667,0.0416667
-rules,Rules only,160,161,0.956522,0.875,0.913947,3,39.9857,7,0.0072885,1,48,0.770833,0
-statistics,Statistical charts only,160,178,0.853933,0.94375,0.896598,2,54.543,26,0.0270716,1,48,0.916667,0.0208333
-forest,Isolation Forest only,160,147,0.911565,0.75625,0.826676,3,34.4711,13,0.0135358,0.760331,48,0.916667,0
-without_forest,"Rules and charts, no forest",160,183,0.852459,0.96875,0.906892,2,45.8903,27,0.0281128,1,48,0.916667,0.0208333
-combined,All methods combined,160,183,0.846995,0.96875,0.90379,2,39.0645,28,0.029154,1,48,0.916667,0.0208333
+approach,label,events,alerts,precision,recall,f1,median_delay_h,mean_delay_h,false_alerts,false_alerts_per_meter_month,class_accuracy,spikes,spikes_explained,spikes_escalated,slow_leak_recall
+threshold,Simple threshold (mean + 3 SD),160,315,0.453968,0.81875,0.584083,2,27.6641,172,0.179089,0.89313,48,0.916667,0.0416667,0.583333
+rules,Rules only,160,161,0.956522,0.875,0.913947,3,39.9857,7,0.0072885,1,48,0.770833,0,0.770833
+statistics,Statistical charts only,160,178,0.853933,0.94375,0.896598,2,54.543,26,0.0270716,1,48,0.916667,0.0208333,0.958333
+forest,Isolation Forest only,160,147,0.911565,0.75625,0.826676,3,34.4711,13,0.0135358,0.760331,48,0.916667,0,0.6875
+without_forest,"Rules and charts, no forest",160,183,0.852459,0.96875,0.906892,2,45.8903,27,0.0281128,1,48,0.916667,0.0208333,0.958333
+combined,All methods combined,160,183,0.846995,0.96875,0.90379,2,39.0645,28,0.029154,1,48,0.916667,0.0208333,0.958333

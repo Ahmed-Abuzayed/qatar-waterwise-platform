@@ -13,7 +13,7 @@ from waterwise.anomaly_detection import detect_anomalies
 from waterwise.config import PROJECT_ROOT
 from waterwise.evaluation import coordination_study, detection_study, forecast_study
 from waterwise.evaluation.charts import CHARTS, draw_charts
-from waterwise.evaluation.report import build_report, markdown_table, readme_block, replace_block
+from waterwise.evaluation.report import build_report, markdown_table, replace_block, result_block
 from waterwise.evaluation.runner import QUICK_PLAN, database_rows, run_evaluation
 from waterwise.evaluation.saved import SavedResults
 from waterwise.forecasting.features import HORIZONS
@@ -203,9 +203,10 @@ def test_published_report_belongs_to_the_published_results(published: SavedResul
     assert text == build_report(published), "Run: python scripts/run_evaluation.py --report-only"
 
 
-def test_readme_shows_the_published_results(published: SavedResults) -> None:
-    text = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
-    assert replace_block(text, "results", readme_block(published)) == text
+@pytest.mark.parametrize(("document", "docs"), [("README.md", "docs/"), ("docs/final_status.md", "")])
+def test_documents_show_the_published_results(published: SavedResults, document: str, docs: str) -> None:
+    text = (PROJECT_ROOT / document).read_text(encoding="utf-8")
+    assert replace_block(text, "results", result_block(published, docs)) == text
 
 
 def test_report_has_no_empty_numbers_and_all_images(published: SavedResults) -> None:
@@ -223,6 +224,7 @@ def test_report_wording_follows_the_numbers(published: SavedResults) -> None:
     assert "the only machine-learning detector, helps." in build_report(better)
     worse = replace(published, tables={**published.tables, "detection_approaches": best.assign(f1=1.0 - best["f1"])})
     assert "does not have the highest F1 score" in build_report(worse)
+    assert "above all for slowly growing leaks" in build_report(published)
     assert "the only machine-learning detector, does not pay off here." in build_report(worse)
 
 

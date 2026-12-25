@@ -8,7 +8,7 @@ import streamlit as st
 from ui import charts
 from ui.components import chart_card, data_table, facts, page_header, section
 from ui.data import published_results
-from ui.text import number, percent, plural, qar
+from ui.text import NBSP, duration, number, percent, plural, qar, signed
 from ui.theme import palette
 from waterwise.data.district import BUILDING_BY_ID
 from waterwise.data.events import EVENT_LABELS, OCCUPANCY_SPIKE
@@ -116,7 +116,7 @@ with forecast_tab:
                 | {HORIZON_LABELS[h] + " (%)": errors.loc[models, h].to_numpy() for h in horizons}
             ),
             key="method-forecast",
-            caption=f"Percent of total use, {forecasting['test_weeks']} test weeks that the models had not seen",
+            caption=f"Percent of total use in {forecasting['test_weeks']} unseen weeks",
             alt="Bars with the forecast error of the app and of repeating last week for three horizons.",
             note="The table view shows all models. The app picks the model from the weeks before each test week.",
         )
@@ -163,6 +163,7 @@ with alert_tab:
                 {
                     "Method": approaches["label"],
                     "Found (%)": 100 * approaches["recall"],
+                    "Slow leaks found (%)": 100 * approaches["slow_leak_recall"],
                     "Right (%)": 100 * approaches["precision"],
                     "F1": approaches["f1"],
                     "False alerts": approaches["false_alerts"],
@@ -170,24 +171,21 @@ with alert_tab:
             ),
             key="method-approaches",
             caption="Leaks and irrigation faults, without sensor problems",
-            alt="Dots with the share of problems found and the share of right alerts for five methods.",
-            note="All methods together find the most problems. Rules alone raise fewer false alerts.",
-            digits={"Found (%)": 0, "Right (%)": 0, "F1": 2, "False alerts": 0},
+            alt="Dots with the share of problems found and the share of right alerts for six versions of the detector.",
+            note="Rules alone raise fewer false alerts, but they miss more of the slowly growing leaks.",
+            digits={"Found (%)": 0, "Slow leaks found (%)": 0, "Right (%)": 0, "F1": 2, "False alerts": 0},
         )
     with right, st.card("By kind of problem", caption="All methods together", key="card-kinds"):
         events = tables["detection_by_event"].set_index("event_type")
         order = [e for e in EVENT_LABELS if e in events.index and e != OCCUPANCY_SPIKE]
-        data_table(
+        st.table(
             pd.DataFrame(
                 {
                     "Problem": [EVENT_LABELS[e] for e in order],
-                    "Found (%)": events.loc[order, "found_pct"].to_numpy(),
-                    "Delay (h)": events.loc[order, "median_delay_h"].to_numpy(),
+                    "Found": [percent(x) for x in events.loc[order, "found_pct"]],
+                    "Delay": [duration(x).replace(" ", NBSP) for x in events.loc[order, "median_delay_h"]],
                 }
-            ),
-            digits=0,
-            key="method-events",
-            height="content",
+            ).set_index("Problem")
         )
         st.caption("Delay: typical time until the alert. Small leaks hide in the normal variation for days.")
     facts(
@@ -258,16 +256,16 @@ with model_tab:
     left, right = st.columns([6, 5])
     with left, st.card("End uses", caption="Estimated share against the truth in the simulator", key="card-shares"):
         shares = tables["decomposition"]
-        data_table(
+        st.table(
             pd.DataFrame(
                 {
                     "Zone": shares["zone"].str.replace(r" \(.*\)", "", regex=True),
                     "End use": shares["label"].str.replace(r" \(.*\)", "", regex=True),
-                    "Estimated (%)": shares["estimated_pct"],
-                    "True (%)": shares["true_pct"],
+                    "Estimated": [percent(x, 1) for x in shares["estimated_pct"]],
+                    "True": [percent(x, 1) for x in shares["true_pct"]],
                 }
             ),
-            key="method-shares",
+            hide_index=True,
             height=300,
         )
         st.caption(
@@ -277,16 +275,14 @@ with model_tab:
         )
     with right, st.card("What-if questions", caption="Change of the daily use", key="card-whatif"):
         changes = tables["what_if"]
-        data_table(
+        st.table(
             pd.DataFrame(
                 {
                     "Change": changes["change"],
-                    "Predicted (%)": changes["predicted_change_pct"],
-                    "True (%)": changes["true_change_pct"],
+                    "Predicted": [f"{signed(x, 1)}%" for x in changes["predicted_change_pct"]],
+                    "True": [f"{signed(x, 1)}%" for x in changes["true_change_pct"]],
                 }
-            ),
-            key="method-whatif",
-            height="content",
+            ).set_index("Change")
         )
         st.caption(
             "The model learned these effects only from normal days. The simulator then repeated the same days with the change."

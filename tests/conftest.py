@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Iterator
 
 # Small matrices are faster on one thread.
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -20,6 +21,10 @@ from waterwise.data.events import RandomEventMix
 from waterwise.pipeline import initialize_database
 from waterwise.service import WaterWise
 
+# The tests use the default settings, even if the shell or a .env file sets others. An empty value means "default".
+for _name in ("DATA_DIR", "DATABASE_URL", "SEED", "LOG_LEVEL", "WATER_PRICE", "ENERGY_PRICE"):
+    os.environ[f"WATERWISE_{_name}"] = ""
+
 SMALL_MIX = RandomEventMix(
     gradual_leak=2,
     sudden_pipe_event=2,
@@ -30,6 +35,18 @@ SMALL_MIX = RandomEventMix(
     occupancy_spike=2,
 )
 SMALL_CONFIG = SimulationConfig(start="2026-04-01", days=150, seed=11, event_mode="random", event_mix=SMALL_MIX)
+
+
+@pytest.fixture(autouse=True)
+def settings_stay_the_same() -> Iterator[None]:
+    """A setting that one test leaves behind would change the results of the next tests."""
+
+    def current() -> dict[str, str]:
+        return {name: value for name, value in os.environ.items() if name.startswith("WATERWISE_")}
+
+    before = current()
+    yield
+    assert current() == before
 
 
 @pytest.fixture(scope="session")

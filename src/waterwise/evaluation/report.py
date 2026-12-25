@@ -412,6 +412,7 @@ def _detection(r: SavedResults) -> str:
             row.label,
             _pct(100 * row.precision, 0),
             _pct(100 * row.recall, 0),
+            _pct(100 * row.slow_leak_recall, 0),
             f"{row.f1:.2f}",
             _hours(row.median_delay_h),
             _hours(row.mean_delay_h),
@@ -465,7 +466,7 @@ versions find them with the same rules.
 
 {_image("detection_approaches", "Bar charts of F1 score, delay and false alerts for six detection approaches")}
 
-{markdown_table(["Method", "Precision", "Recall", "F1", "Median delay", "Mean delay", "False alerts per meter and year"], approach_rows)}
+{markdown_table(["Method", "Precision", "Recall", "Slow leaks found", "F1", "Median delay", "Mean delay", "False alerts per meter and year"], approach_rows)}
 
 ### Can the leak probability be taken literally?
 
@@ -533,10 +534,19 @@ def _detection_findings(r: SavedResults) -> str:
     if combined["f1"] >= singles["f1"].max():
         lines.append("The combination has the highest F1 score.")
     else:
+        best = approaches.loc[top_f1]
+        text = (
+            f'The combination does not have the highest F1 score. "{best["label"]}" reaches {best["f1"]:.2f} against '
+            f"{combined['f1']:.2f}. Its strength is recall"
+        )
+        if combined["slow_leak_recall"] > best["slow_leak_recall"]:
+            text += (
+                f", above all for slowly growing leaks: it finds {_pct(100 * combined['slow_leak_recall'], 0)} of them "
+                f"instead of {_pct(100 * best['slow_leak_recall'], 0)}"
+            )
         lines.append(
-            f'The combination does not have the highest F1 score. "{approaches.loc[top_f1, "label"]}" reaches '
-            f"{approaches.loc[top_f1, 'f1']:.2f} against {combined['f1']:.2f}. Its strength is recall: a missed leak usually "
-            "costs more than an unnecessary look at a valve. If false alerts matter more, one family of methods is enough."
+            f"{text}. A missed leak usually costs more than an unnecessary look at a valve. If false alerts matter more, one "
+            "family of methods is enough."
         )
     full_recall = singles[singles["recall"] >= combined["recall"] - 0.005]
     if combined["recall"] >= singles["recall"].max():
@@ -857,8 +867,8 @@ def _limits() -> str:
 # --------------------------------------------------------------------------------------------------
 
 
-def readme_block(r: SavedResults) -> str:
-    """Short result table for the README."""
+def result_block(r: SavedResults, docs: str = "docs/") -> str:
+    """Short result table for the README and the final status. ``docs`` is the path to the report's folder."""
     f, d, c, q = (r.summary[name] for name in ("forecasting", "detection", "coordination", "learning"))
     central, alone = c["effects"][CENTRALIZED], c["effects"][INDEPENDENT]
     reward = q["reward_qar_per_day"]
@@ -898,7 +908,7 @@ buildings.
 {markdown_table(["Part", "Result", "Compared with", "Test"], rows, left=4)}
 
 Independent decisions cost {100 * (c["price_of_anarchy_mean"] - 1):.1f}% more than the best joint plan on average, so the price of
-anarchy is only {c["price_of_anarchy_mean"]:.3f}. The full [evaluation report](docs/evaluation_report.md) also shows what does not
+anarchy is only {c["price_of_anarchy_mean"]:.3f}. The full [evaluation report]({docs}evaluation_report.md) also shows what does not
 work well.
 """
 
@@ -913,13 +923,13 @@ def _water_problems(r: SavedResults) -> int:
 
 
 def write_documents(results: SavedResults, root: Path) -> list[Path]:
-    """Write the evaluation report and refresh the result block of the README."""
+    """Write the evaluation report and refresh the result table in the README and in the final status."""
     report = root / "docs" / "evaluation_report.md"
     report.write_text(build_report(results), encoding="utf-8")
     written = [report]
-    readme = root / "README.md"
-    if readme.is_file():
-        text = replace_block(readme.read_text(encoding="utf-8"), "results", readme_block(results))
-        readme.write_text(text, encoding="utf-8")
-        written.append(readme)
+    for path in (root / "README.md", root / "docs" / "final_status.md"):
+        if path.is_file():
+            block = result_block(results, "" if path.parent == report.parent else "docs/")
+            path.write_text(replace_block(path.read_text(encoding="utf-8"), "results", block), encoding="utf-8")
+            written.append(path)
     return written

@@ -108,7 +108,7 @@ erDiagram
 | Forecasts from features that are at least as old as the horizon | Prevents data leakage by design. A test checks it |
 | Weekly refits and causal detection | The alerts on past data are the ones an operator would have seen at that time |
 | Thresholds chosen on development seeds, scores from other seeds | The published scores are not tuned to the test data |
-| Several detection methods | Rules find clear problems, statistics find slow leaks. The [evaluation](evaluation_report.md#is-the-combination-worth-it) also shows that the Isolation Forest adds little |
+| Several detection methods | Rules raise few false alerts, and statistical charts find more of the slowly growing leaks. The [evaluation](evaluation_report.md#is-the-combination-worth-it) also shows that the Isolation Forest adds little |
 | Quadratic network cost with fixed shares | Gives a weighted potential game with exactly one Nash equilibrium, which can be computed and verified |
 | The operator takes part in the sharing | It pays for overload, so it gains from coordination too |
 | Own solver in NumPy, compared with SciPy in the tests | Solves many similar problems at once, which 128 groups and hundreds of scenarios need |

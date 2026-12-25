@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import textwrap
 from collections.abc import Mapping, Sequence
 
 import numpy as np
@@ -453,7 +454,7 @@ def small_bars(
     figure.update_xaxes(range=[0, top * 1.28], showticklabels=False, showline=False)
     figure.update_yaxes(autorange="reversed", showgrid=False, tickfont={"color": p.ink, "size": 12.5}, ticksuffix="  ")
     figure.add_vline(x=0, line={"color": p.axis, "width": 1})
-    return style(figure, p, height=20 + 32 * len(names), legend=False)
+    return style(figure, p, height=20 + 32 * len(names), legend=False).update_layout(margin_r=22)
 
 
 def player_gains(p: Palette, table: pd.DataFrame, series: Mapping[str, tuple[str, str]], *, column: str) -> go.Figure:
@@ -556,26 +557,27 @@ def grouped_bars(
 
 
 def share_dots(p: Palette, names: Sequence[str], series: Mapping[str, tuple[Sequence[float], str]]) -> go.Figure:
-    """Shares in percent as dots on a common scale, one row per name."""
+    """Shares in percent as dots on a common scale, one row per name. Long names use two lines, for small screens."""
     figure = go.Figure()
+    rows = ["  <br>".join(textwrap.wrap(name, 18)) for name in names]
     columns = np.array([values for values, _ in series.values()], dtype=float)
-    for name, low, high in zip(names, columns.min(axis=0), columns.max(axis=0), strict=True):
+    for row, low, high in zip(rows, columns.min(axis=0), columns.max(axis=0), strict=True):
         figure.add_trace(
             go.Scatter(
-                x=[low, high], y=[name, name], mode="lines", line={"color": p.grid, "width": 5}, showlegend=False,
+                x=[low, high], y=[row, row], mode="lines", line={"color": p.grid, "width": 5}, showlegend=False,
                 hoverinfo="skip",
             )
         )  # fmt: skip
     for label, (values, color) in series.items():
         figure.add_trace(
             go.Scatter(
-                x=list(values), y=list(names), mode="markers", name=label,
+                x=list(values), y=rows, text=list(names), mode="markers", name=label,
                 marker={"size": 12, "color": color, "line": {"color": p.surface, "width": 2}},
-                hovertemplate="%{y}: %{x:.0f}%<extra>" + label + "</extra>",
+                hovertemplate="%{text}: %{x:.0f}%<extra>" + label + "</extra>",
             )
         )  # fmt: skip
     figure.update_yaxes(autorange="reversed", showgrid=False, ticksuffix="  ")
-    style(figure, p, height=80 + 40 * len(names))
+    style(figure, p, height=80 + 40 * len(names)).update_layout(margin_r=20)
     figure.update_xaxes(range=[0, 103], ticksuffix="%", dtick=25, showgrid=True, gridcolor=p.grid, showline=False)
     return figure.update_yaxes(tickfont={"color": p.ink, "size": 12.5})
 
@@ -596,19 +598,20 @@ def strategy_rewards(
         )
     )  # fmt: skip
     span = max(high.max(), 0.0) - min(low.min(), 0.0)
-    for name, mean, lower, upper in zip(names, means, low, high, strict=True):
+    for name, mean, upper in zip(names, means, high, strict=True):
+        # The value of a loss stands on the free side of the zero line, where it cannot cover the name.
         figure.add_annotation(
-            x=upper if mean >= 0 else lower, y=name, text=f"  {number(mean)}  ", showarrow=False,
-            xanchor="left" if mean >= 0 else "right", font={"size": 12.5, "color": p.ink},
+            x=max(upper, 0.0), y=name, text=f"  {number(mean)}  ", showarrow=False, xanchor="left",
+            font={"size": 12.5, "color": p.ink},
         )  # fmt: skip
     figure.update_xaxes(
-        range=[min(low.min(), 0.0) - 0.16 * span, max(high.max(), 0.0) + 0.16 * span],
+        range=[min(low.min(), 0.0) - 0.04 * span, max(high.max(), 0.0) + 0.16 * span],
         showticklabels=False,
         showline=False,
     )
     figure.update_yaxes(autorange="reversed", showgrid=False, tickfont={"color": p.ink, "size": 12.5}, ticksuffix="  ")
     figure.add_vline(x=0, line={"color": p.axis, "width": 1})
-    return style(figure, p, height=60 + 50 * len(names), legend=False)
+    return style(figure, p, height=60 + 50 * len(names), legend=False).update_layout(margin_r=22)
 
 
 def policy_map(p: Palette, amounts: pd.DataFrame, limits: Sequence[float], chosen: tuple[int, int]) -> go.Figure:

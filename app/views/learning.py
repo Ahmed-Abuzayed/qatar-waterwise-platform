@@ -72,25 +72,31 @@ page_header(
 
 with st.grid(4, min_column_width=200):
     st.metric(
-        "Reward of the agent", f"{number(reward[Q_LEARNING])} QAR per day", signed(reward[Q_LEARNING] - reward[RULES]),
-        delta_description="vs simple rules", border=True,
-        help="Value of saved water minus the costs of peaks, energy, disruption, dry lawns and missed leaks. "
+        "Reward per day", f"{number(reward[Q_LEARNING])} QAR", signed(reward[Q_LEARNING] - reward[RULES]),
+        delta_description="vs simple rules", border=True, height="stretch",
+        help="Average of the agent. Value of saved water minus the costs of peaks, energy, disruption, dry lawns and missed leaks. "
         "Zero is the current schedule on a day without leaks.",
     )  # fmt: skip
     st.metric(
-        "Compared with coordinated rules", f"{signed(lead, 1)} QAR per day",
+        "vs coordinated rules", f"{signed(lead, 1)} QAR",
         "no real difference" if abs(lead) < spread else "a real difference",
-        delta_color="off", delta_arrow="off", border=True,
+        delta_color="off", delta_arrow="off", border=True, height="stretch",
         help="These rules use the coordinated schedule. The agent found the same idea by itself.",
     )  # fmt: skip
     water = 100 * (scores.loc[Q_LEARNING, "water_m3_per_day"] / scores.loc[FIXED, "water_m3_per_day"] - 1)
     st.metric(
-        "Water use", f"{signed(water, 1)}%", "vs the fixed schedule", delta_color="off", delta_arrow="off", border=True
+        "Water use",
+        f"{signed(water, 1)}%",
+        "vs the fixed schedule",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
     )
     dry = scores["dry_days_per_episode"]
     st.metric(
         "Days with dry lawns", f"{number(dry[Q_LEARNING])} of {days}", f"{number(dry[COORDINATED_RULES])} with coordinated rules",
-        delta_color="off", delta_arrow="off", border=True,
+        delta_color="off", delta_arrow="off", border=True, height="stretch",
         help="Days on which the soil holds less than half of the water it can store.",
     )  # fmt: skip
 

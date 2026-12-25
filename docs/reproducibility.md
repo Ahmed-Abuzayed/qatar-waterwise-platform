@@ -23,7 +23,7 @@ python scripts/run_evaluation.py
 |---|---|---:|
 | Generate data | `data/raw`, `data/sample` | 2 s |
 | Create database | `data/processed` | 45-60 s |
-| Run evaluation | `evaluation/results`, `evaluation/charts`, `docs/evaluation_report.md`, the result table in `README.md` | 4-5 min |
+| Run evaluation | `evaluation/results`, `evaluation/charts`, `docs/evaluation_report.md`, the result table in `README.md` and in `docs/final_status.md` | 4-5 min |
 
 *On a machine with 4 processor cores.
 
@@ -38,8 +38,9 @@ The evaluation replaces the published results. Two variants leave them alone:
 
 - **Fixed random numbers.** Every random process has a seed.
 - **Exact package versions** in `requirements.txt`. Other versions can change the last digits or more.
-- **Results are written by the program.** The report and the result table in the README come from `evaluation/results/summary.json`. A test checks
-  that the README matches, and another one checks the numbers in the portfolio texts.
+- **Default settings.** Another price or seed in `.env` or in the shell changes the results.
+- **Results are written by the program.** The report and the result tables in the README and the final status come from `evaluation/results`. Tests check
+  that they match, and that the numbers in the portfolio texts are right.
 
 With the same versions and the same type of processor the results repeat to within rounding. On other processors small differences are possible,
 because the order of additions in parallel code can differ.
@@ -87,13 +88,13 @@ A test runs the code of the notebook, so it cannot silently go out of date.
 python -m pytest
 ```
 
-This runs all quick tests in about three minutes. One more test runs a small evaluation from start to end:
+This runs all quick tests in two to three minutes. One more test runs a small evaluation from start to end:
 
 ```bash
 python -m pytest -m slow
 ```
 
-The tests use their own small datasets in a temporary folder. They do not touch your database.
+The tests use their own small datasets in a temporary folder and the default settings. They do not touch your database and ignore your `.env` file.
 
 ## Checked environments
 

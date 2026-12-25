@@ -277,7 +277,7 @@ def compare(label: str, old: float, new: float, text: str, was: str, help_text: 
     change = 100 * (new / old - 1) if old else 0.0
     st.metric(
         label, text, f"{signed(change, 1)}%", delta_color="inverse" if abs(change) >= 0.05 else "off",
-        delta_description=f"from {was}", border=True, help=help_text,
+        delta_description=f"from {was}", border=True, height="stretch", help=help_text,
     )  # fmt: skip
 
 
@@ -294,6 +294,7 @@ with st.grid(3, min_column_width=230):
         delta_arrow="off",
         delta_description=f"limit {number(scenario.peak_limit_m3h)} m\u00b3 per hour",
         border=True,
+        height="stretch",
     )
     compare("Energy-cost proxy", before.energy_cost, after.energy_cost, qar(after.energy_cost), qar(before.energy_cost))
     compare(
@@ -308,6 +309,7 @@ with st.grid(3, min_column_width=230):
         delta_arrow="off",
         delta_description="assumed cost, part of the district cost",
         border=True,
+        height="stretch",
         help="Value of changed hours, less water for lawns and showers, and staff effort.",
     )
 

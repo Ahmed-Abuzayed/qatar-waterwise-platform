@@ -226,14 +226,14 @@ versions find them with the same rules.
 
 ![Bar charts of F1 score, delay and false alerts for six detection approaches](../evaluation/charts/detection_approaches.png)
 
-| Method | Precision | Recall | F1 | Median delay | Mean delay | False alerts per meter and year |
-|---|---:|---:|---:|---:|---:|---:|
-| Simple threshold (mean + 3 SD) | 45% | 82% | 0.58 | 2 h | 28 h | 2.15 |
-| Rules only | 96% | 88% | 0.91 | 3 h | 40 h | 0.09 |
-| Statistical charts only | 85% | 94% | 0.90 | 2 h | 2.3 days | 0.32 |
-| Isolation Forest only | 91% | 76% | 0.83 | 3 h | 34 h | 0.16 |
-| Rules and charts, no forest | 85% | 97% | 0.91 | 2 h | 46 h | 0.34 |
-| All methods combined | 85% | 97% | 0.90 | 2 h | 39 h | 0.35 |
+| Method | Precision | Recall | Slow leaks found | F1 | Median delay | Mean delay | False alerts per meter and year |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Simple threshold (mean + 3 SD) | 45% | 82% | 58% | 0.58 | 2 h | 28 h | 2.15 |
+| Rules only | 96% | 88% | 77% | 0.91 | 3 h | 40 h | 0.09 |
+| Statistical charts only | 85% | 94% | 96% | 0.90 | 2 h | 2.3 days | 0.32 |
+| Isolation Forest only | 91% | 76% | 69% | 0.83 | 3 h | 34 h | 0.16 |
+| Rules and charts, no forest | 85% | 97% | 96% | 0.91 | 2 h | 46 h | 0.34 |
+| All methods combined | 85% | 97% | 96% | 0.90 | 2 h | 39 h | 0.35 |
 
 ### Can the leak probability be taken literally?
 
@@ -241,7 +241,7 @@ versions find them with the same rules.
 
 ### What works and what does not
 
-- The combination does not have the highest F1 score. "Rules only" reaches 0.91 against 0.90. Its strength is recall: a missed leak usually costs more than an unnecessary look at a valve. If false alerts matter more, one family of methods is enough.
+- The combination does not have the highest F1 score. "Rules only" reaches 0.91 against 0.90. Its strength is recall, above all for slowly growing leaks: it finds 96% of them instead of 77%. A missed leak usually costs more than an unnecessary look at a valve. If false alerts matter more, one family of methods is enough.
 - No single method finds more: the combination finds 97% of the water problems.
 - The Isolation Forest, the only machine-learning detector, adds little. Recall is 96.9% with it and 96.9% without it, precision 84.7% and 85.2%, and the mean delay 39 h and 46 h.
 - Slowly growing leaks take the longest: 3.7 days at the median. At first they are smaller than the normal variation of a night, so an earlier alarm would mean more false alerts.

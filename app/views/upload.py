@@ -145,19 +145,20 @@ with st.grid(4, min_column_width=190):
         delta_color="off",
         delta_arrow="off",
         border=True,
+        height="stretch",
     )
     st.metric(
         "Period", f"{day(report.first_timestamp)} to {day(report.last_timestamp)}",
         plural(round((report.last_timestamp - report.first_timestamp) / pd.Timedelta(days=1)), "day"),
-        delta_color="off", delta_arrow="off", border=True,
+        delta_color="off", delta_arrow="off", border=True, height="stretch",
     )  # fmt: skip
     st.metric(
         "Hours without data", number(missing.sum()), percent(100 * missing.mean(), 1), delta_color="off", delta_arrow="off",
-        border=True,
+        border=True, height="stretch",
     )  # fmt: skip
     st.metric(
         "Alerts", number(len(detection.incidents)), f"{number(len(active))} active", delta_color="off", delta_arrow="off",
-        border=True,
+        border=True, height="stretch",
     )  # fmt: skip
 
 with st.card("Data check", caption="Everything that was corrected or left out", key="card-check"):

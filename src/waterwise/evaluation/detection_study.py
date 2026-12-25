@@ -169,18 +169,23 @@ def combine(results: list[SeedResult]) -> DetectionStudy:
         by_seed=pd.DataFrame([{"seed": r.seed, **summarize([r.score])} for r in results]),
         by_event=_by_event(events),
         by_size=_by_size(events),
-        approaches=pd.DataFrame(
-            [
-                {"approach": name, "label": APPROACH_LABELS[name], **summarize([r.approaches[name] for r in results])}
-                for name in APPROACH_LABELS
-            ]
-        ),
+        approaches=pd.DataFrame([_approach_row(x, [r.approaches[x] for r in results]) for x in APPROACH_LABELS]),
         calibration=_calibration(nights["probability"], is_leak),
         brier=float(((nights["probability"] - is_leak) ** 2).mean()),
         brier_reference=rate * (1.0 - rate),
         events=events,
         alerts=alerts,
     )
+
+
+def _approach_row(name: str, scores: list[DetectionScore]) -> dict[str, object]:
+    slow = pd.concat([s.events[s.events["event_type"] == GRADUAL_LEAK] for s in scores])
+    return {
+        "approach": name,
+        "label": APPROACH_LABELS[name],
+        **summarize(scores),
+        "slow_leak_recall": float(slow["detected"].mean()),
+    }
 
 
 def _by_event(events: pd.DataFrame) -> pd.DataFrame:
