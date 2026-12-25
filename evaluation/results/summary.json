@@ -1,0 +1,354 @@
+{
+  "created_utc": "2026-12-25T01:47:21+00:00",
+  "minutes": 5.4,
+  "python": "3.13.18",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1"
+  },
+  "plan": {
+    "demo_folds": 36,
+    "other_folds": 30,
+    "forecast_seeds": [
+      101,
+      102,
+      103
+    ],
+    "detection_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108
+    ],
+    "structure_seeds": [
+      101,
+      102,
+      103,
+      104
+    ],
+    "coordination_seeds": [
+      101,
+      102
+    ],
+    "days_per_seed": 12,
+    "training": {
+      "steps": 24000,
+      "parallel": 256,
+      "discount": 0.97,
+      "first_rate": 0.3,
+      "rate_power": 0.9,
+      "last_epsilon": 0.05,
+      "exploration_share": 0.6,
+      "checks": 24,
+      "seed": 7
+    },
+    "training_runs": 5,
+    "test_episodes": 400
+  },
+  "dataset": {
+    "label": "Doha Mixed-Use District (synthetic)",
+    "seed": "42",
+    "rows": "87600"
+  },
+  "example_day": "2026-10-01",
+  "plan_limit_m3h": 45.0,
+  "forecasting": {
+    "test_weeks": 31,
+    "test_start": "2026-02-26",
+    "test_end": "2026-09-30",
+    "district_hour": {
+      "mae": 905.1977594746221,
+      "rmse": 1366.0645859887275,
+      "mape": 4.656963648186899,
+      "wape": 3.6576195019124453,
+      "bias_pct": 0.2088487746374179,
+      "peak_error_pct": 2.197378880437678,
+      "peak_timing_error_h": 1.0,
+      "naive_wape": 7.503746246189164,
+      "improvement_pct": 51.25608753401014
+    },
+    "district_day": {
+      "mae": 1277.615479100985,
+      "rmse": 1960.640260343803,
+      "mape": 6.562357441153893,
+      "wape": 5.162442398241472,
+      "bias_pct": -0.03167727689185763,
+      "peak_error_pct": 3.227888608458745,
+      "peak_timing_error_h": 1.3778801843317972,
+      "naive_wape": 7.503746246189164,
+      "improvement_pct": 31.201799356378036
+    },
+    "district_week": {
+      "mae": 1699.7111734708117,
+      "rmse": 2795.0176331576426,
+      "mape": 9.044979235716118,
+      "wape": 6.867998369012338,
+      "bias_pct": -0.48345565395416235,
+      "peak_error_pct": 3.7973766496798325,
+      "peak_timing_error_h": 1.5622119815668203,
+      "naive_wape": 7.503746246189164,
+      "improvement_pct": 8.472406399665966
+    },
+    "meters_hour": {
+      "mae": 184.01844379333446,
+      "rmse": 367.6269483469541,
+      "mape": 8.651577920840454,
+      "wape": 7.409764784021374,
+      "bias_pct": 0.2088487746374179,
+      "naive_wape": 14.420068520964781,
+      "improvement_pct": 48.614912798447506
+    },
+    "meters_day": {
+      "mae": 258.4643981659833,
+      "rmse": 532.7466913076764,
+      "mape": 12.159724406262136,
+      "wape": 10.407437189309352,
+      "bias_pct": -0.031677276891857724,
+      "naive_wape": 14.420068520964781,
+      "improvement_pct": 27.82671473316246
+    },
+    "meters_week": {
+      "mae": 332.7275888808473,
+      "rmse": 739.2695303283421,
+      "mape": 16.07219250558369,
+      "wape": 13.397750355559452,
+      "bias_pct": -0.48345565395416246,
+      "naive_wape": 14.420068520964781,
+      "improvement_pct": 7.089551370154867
+    },
+    "other_years": {
+      "hour": {
+        "years": 3,
+        "app_wape": 3.2186685937790736,
+        "naive_wape": 6.253541553395272,
+        "smallest_improvement_pct": 47.79304585912455
+      },
+      "day": {
+        "years": 3,
+        "app_wape": 4.408022975146539,
+        "naive_wape": 6.253541553395272,
+        "smallest_improvement_pct": 27.206168049230172
+      },
+      "week": {
+        "years": 3,
+        "app_wape": 5.319256961720221,
+        "naive_wape": 6.253541553395272,
+        "smallest_improvement_pct": 11.632318861961943
+      }
+    },
+    "coverage_pct": {
+      "meter_hour": 88.72810651457638,
+      "district_hour": 90.43778801843318,
+      "meter_day": 87.59128306903794,
+      "district_day": 90.41858678955454,
+      "meter_week": 86.78972619896336,
+      "district_week": 89.03609831029186
+    }
+  },
+  "detection": {
+    "years": 8,
+    "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108
+    ],
+    "events": 216,
+    "alerts": 238,
+    "precision": 0.8823529411764706,
+    "recall": 0.9722222222222222,
+    "f1": 0.9251101321585902,
+    "median_delay_h": 3.0,
+    "mean_delay_h": 29.86190476190476,
+    "false_alerts": 28,
+    "false_alerts_per_meter_month": 0.029154013015184374,
+    "class_accuracy": 0.9952380952380953,
+    "spikes": 48,
+    "spikes_explained": 0.9166666666666666,
+    "spikes_escalated": 0.020833333333333332,
+    "brier": 0.01823135604480707,
+    "brier_reference": 0.04252329473194144,
+    "f1_lowest_year": 0.8620689655172414,
+    "f1_highest_year": 1.0
+  },
+  "explanations": {
+    "years": 4,
+    "mean_abs_error_pp": 1.004168584208574,
+    "max_abs_error_pp": 3.8849977207882507,
+    "what_if_mean_abs_error_pp": 0.13461540418764548
+  },
+  "coordination": {
+    "days": 24,
+    "years": 2,
+    "effects": {
+      "independent": {
+        "days": 24,
+        "water_reduction_pct": 1.1800060244569874,
+        "water_reduction_pct_low": 1.1012729630007467,
+        "water_reduction_pct_high": 1.2549860743202772,
+        "peak_reduction_pct": 34.838302310537294,
+        "peak_reduction_pct_low": 28.35547133594732,
+        "peak_reduction_pct_high": 39.693227144083316,
+        "energy_cost_reduction_pct": 15.715261598358865,
+        "energy_cost_reduction_pct_low": 15.28720084169828,
+        "energy_cost_reduction_pct_high": 16.0860951086352,
+        "bill_reduction_pct": 4.23963672986455,
+        "bill_reduction_pct_low": 3.8607643440847284,
+        "bill_reduction_pct_high": 4.558010413117956,
+        "total_cost_reduction_pct": 6.067903668172538,
+        "total_cost_reduction_pct_low": 4.8742342424841505,
+        "total_cost_reduction_pct_high": 7.27846241800978,
+        "disruption_qar": 29.90275281414587,
+        "fairness": 0.678333804399322,
+        "hours_over_limit_before": 66,
+        "hours_over_limit_after": 0
+      },
+      "centralized": {
+        "days": 24,
+        "water_reduction_pct": 4.986650300339199,
+        "water_reduction_pct_low": 4.898831918779403,
+        "water_reduction_pct_high": 5.066708653545004,
+        "peak_reduction_pct": 47.69486739861649,
+        "peak_reduction_pct_low": 43.01172103634154,
+        "peak_reduction_pct_high": 51.391289956570944,
+        "energy_cost_reduction_pct": 15.04609282179378,
+        "energy_cost_reduction_pct_low": 14.427659523980537,
+        "energy_cost_reduction_pct_high": 15.501783904053006,
+        "bill_reduction_pct": 8.326730807662608,
+        "bill_reduction_pct_low": 8.058974346640689,
+        "bill_reduction_pct_high": 8.561776682212598,
+        "total_cost_reduction_pct": 6.989497883737607,
+        "total_cost_reduction_pct_low": 5.870747361465907,
+        "total_cost_reduction_pct_high": 8.139371843492698,
+        "disruption_qar": 206.54810643299584,
+        "fairness": 0.875943040790844,
+        "hours_over_limit_before": 66,
+        "hours_over_limit_after": 0
+      },
+      "cooperative": {
+        "days": 24,
+        "water_reduction_pct": 4.986650300339199,
+        "water_reduction_pct_low": 4.898831918779403,
+        "water_reduction_pct_high": 5.066708653545004,
+        "peak_reduction_pct": 47.69486739861649,
+        "peak_reduction_pct_low": 43.01172103634154,
+        "peak_reduction_pct_high": 51.391289956570944,
+        "energy_cost_reduction_pct": 15.04609282179378,
+        "energy_cost_reduction_pct_low": 14.427659523980537,
+        "energy_cost_reduction_pct_high": 15.501783904053006,
+        "bill_reduction_pct": 8.326730807662608,
+        "bill_reduction_pct_low": 8.058974346640689,
+        "bill_reduction_pct_high": 8.561776682212598,
+        "total_cost_reduction_pct": 6.989497883737607,
+        "total_cost_reduction_pct_low": 5.870747361465907,
+        "total_cost_reduction_pct_high": 8.139371843492698,
+        "disruption_qar": 206.54810643299584,
+        "fairness": 0.6871020478578217,
+        "hours_over_limit_before": 66,
+        "hours_over_limit_after": 0
+      },
+      "incentive": {
+        "days": 24,
+        "water_reduction_pct": 4.99623513301611,
+        "water_reduction_pct_low": 4.908986500091858,
+        "water_reduction_pct_high": 5.0763421650385245,
+        "peak_reduction_pct": 47.53626523742605,
+        "peak_reduction_pct_low": 42.83490571870593,
+        "peak_reduction_pct_high": 51.24978895416317,
+        "energy_cost_reduction_pct": 15.15820908922049,
+        "energy_cost_reduction_pct_low": 14.53700351527554,
+        "energy_cost_reduction_pct_high": 15.619107601262913,
+        "bill_reduction_pct": 8.338562911260865,
+        "bill_reduction_pct_low": 8.070174900511567,
+        "bill_reduction_pct_high": 8.581827645548147,
+        "total_cost_reduction_pct": 6.9864854578008595,
+        "total_cost_reduction_pct_low": 5.867474570131525,
+        "total_cost_reduction_pct_high": 8.136288711176054,
+        "disruption_qar": 207.39405592981788,
+        "fairness": 0.6349619280126749,
+        "hours_over_limit_before": 66,
+        "hours_over_limit_after": 0
+      },
+      "perfect_forecast": {
+        "days": 24,
+        "water_reduction_pct": 5.004389933607176,
+        "water_reduction_pct_low": 4.952248889042329,
+        "water_reduction_pct_high": 5.053366288954676,
+        "peak_reduction_pct": 48.825865418409215,
+        "peak_reduction_pct_low": 45.35345736939116,
+        "peak_reduction_pct_high": 51.731633112012595,
+        "energy_cost_reduction_pct": 15.130406721966034,
+        "energy_cost_reduction_pct_low": 14.420005360409856,
+        "energy_cost_reduction_pct_high": 15.636361247962695,
+        "bill_reduction_pct": 8.36193792033313,
+        "bill_reduction_pct_low": 8.10265958553691,
+        "bill_reduction_pct_high": 8.591451180262396,
+        "total_cost_reduction_pct": 7.004360095915852,
+        "total_cost_reduction_pct_low": 5.88827327742438,
+        "total_cost_reduction_pct_high": 8.151750933062099,
+        "disruption_qar": 207.78573333516724,
+        "fairness": null,
+        "hours_over_limit_before": 66,
+        "hours_over_limit_after": 0
+      }
+    },
+    "price_of_anarchy_mean": 1.0099156881910758,
+    "price_of_anarchy_max": 1.0154243573185102,
+    "cooperative_gain_mean_qar": 38.42747711175908,
+    "cooperative_gain_pct_of_cost": 0.9271259973216921,
+    "independent_share_mean": 0.8345525018122578,
+    "incentive_share_mean": 0.9993841054405284,
+    "largest_equilibrium_bound_qar": 9.381000091934766e-05,
+    "stable_pct": {
+      "proportional": 4.166666666666666,
+      "nash_bargaining": 0.0,
+      "shapley": 100.0
+    },
+    "mean_jain_index": {
+      "proportional": 0.6744609894258408,
+      "nash_bargaining": 1.0,
+      "shapley": 0.6277932860176149
+    },
+    "extra_peak_reduction_from_coordination_pp": 12.856565088079194
+  },
+  "learning": {
+    "test_episodes": 400,
+    "training_runs": 5,
+    "reward_qar_per_day": {
+      "fixed_schedule": -102.46369909819664,
+      "rule_based": 199.08745623690487,
+      "greedy_water": -2242.1931074076924,
+      "centralized_planner": 237.47564581340538,
+      "q_learning": 242.9058292422798
+    },
+    "reward_low": {
+      "fixed_schedule": -108.37828364761097,
+      "rule_based": 194.98316377168965,
+      "greedy_water": -2252.4121238024227,
+      "centralized_planner": 233.18426742242855,
+      "q_learning": 238.46009702037975
+    },
+    "reward_high": {
+      "fixed_schedule": -96.31132238710153,
+      "rule_based": 203.339062431798,
+      "greedy_water": -2231.821685638498,
+      "centralized_planner": 241.970217624161,
+      "q_learning": 247.6414887221269
+    },
+    "worst_training_run": 241.6535734579846,
+    "best_training_run": 243.82932420161566,
+    "gain_over_rules": 43.81837300537492,
+    "gain_over_planner": 5.430183428874415,
+    "water_saved_vs_fixed_pct": 3.646264234540275
+  }
+}

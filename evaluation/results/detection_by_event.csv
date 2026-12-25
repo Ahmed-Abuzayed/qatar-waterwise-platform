@@ -1,0 +1,8 @@
+event_type,events,found_pct,median_delay_h,slowest_delay_h,right_class_pct
+gradual_leak,48,95.8333,88,341,100
+irrigation_wrong_time,32,100,2,2,100
+occupancy_spike,48,91.6667,,,100
+sensor_dropout,32,100,3,3,100
+sensor_stuck,24,95.8333,5,11,95.6522
+sudden_pipe_event,48,93.75,2,8,100
+valve_passing,32,100,2,5,100

@@ -1,0 +1,4 @@
+rule,label,days,stable_pct,largest_excess_qar,mean_jain_index
+proportional,Proportional to use,24,4.16667,9.40171,0.674461
+nash_bargaining,Nash bargaining,24,0,7.93843,1
+shapley,Shapley value,24,100,-0.0230722,0.627793

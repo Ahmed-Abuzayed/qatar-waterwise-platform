@@ -1,0 +1,10 @@
+assumption,price_of_anarchy,cooperative_gain_qar,independent_share_pct,incentive_share_pct,independent_peak_reduction_pct,central_peak_reduction_pct,proportional_stable,nash_bargaining_stable,shapley_stable
+As assumed,1.01015,42.5156,82.6959,99.9566,35.895,48.0294,False,False,True
+Network cost halved,1.00921,37.0239,81.5984,99.9819,33.3585,43.826,False,False,True
+Network cost doubled,1.01056,47.7249,85.9421,99.9377,39.7186,48.2489,True,False,True
+Network cost five times higher,1.01566,85.3245,87.6248,99.9264,45.9686,49.1233,True,False,True
+Moving work costs twice as much,1.00983,41.2921,82.0555,99.9767,34.2144,46.9393,False,False,True
+No flexible storage tanks,1.00833,35.0282,84.7856,99.992,30.8246,31.8752,False,False,True
+Shared limit of 30 m3 per hour,1.01535,64.2775,92.5511,99.9877,35.895,48.0294,False,False,True
+Shared limit of 25 m3 per hour,1.05678,238.149,82.8383,99.9942,35.895,48.3088,False,False,False
+No conservation target,1.0022,9.29943,95.3102,99.9468,35.895,46.1216,True,False,True

@@ -1,0 +1,25 @@
+dataset,level,horizon,test_weeks,app_wape,naive_wape,improvement_pct
+Demonstration year,meters,hour,31,7.40976,14.4201,48.6149
+Demonstration year,meters,day,31,10.4074,14.4201,27.8267
+Demonstration year,meters,week,31,13.3978,14.4201,7.08955
+Demonstration year,district,hour,31,3.65762,7.50375,51.2561
+Demonstration year,district,day,31,5.16244,7.50375,31.2018
+Demonstration year,district,week,31,6.868,7.50375,8.47241
+Held-out year 101,meters,hour,25,6.75961,12.1988,44.588
+Held-out year 101,meters,day,25,9.16175,12.1988,24.8963
+Held-out year 101,meters,week,25,10.6773,12.1988,12.4723
+Held-out year 101,district,hour,25,3.12897,5.9934,47.793
+Held-out year 101,district,day,25,4.36282,5.9934,27.2062
+Held-out year 101,district,week,25,5.29622,5.9934,11.6323
+Held-out year 102,meters,hour,25,6.83471,12.4189,44.9653
+Held-out year 102,meters,day,25,9.20856,12.4189,25.8505
+Held-out year 102,meters,week,25,10.6375,12.4189,14.3441
+Held-out year 102,district,hour,25,3.19863,6.17498,48.2002
+Held-out year 102,district,day,25,4.30344,6.17498,30.3084
+Held-out year 102,district,week,25,4.97625,6.17498,19.4128
+Held-out year 103,meters,hour,25,7.02094,13.0731,46.2949
+Held-out year 103,meters,day,25,9.39237,13.0731,28.1553
+Held-out year 103,meters,week,25,11.4785,13.0731,12.1981
+Held-out year 103,district,hour,25,3.32841,6.59225,49.5103
+Held-out year 103,district,day,25,4.5578,6.59225,30.8612
+Held-out year 103,district,week,25,5.6853,6.59225,13.7578

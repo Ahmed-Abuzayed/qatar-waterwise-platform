@@ -1,0 +1,6 @@
+regime,label,water_m3,water_saved_m3,water_saved_pct,peak_m3h,peak_reduction_pct,peak_hour,hours_over_limit,energy_kwh,energy_cost_qar,disruption_qar,total_cost_qar,improvement_share,limit_kept_share,fairness
+current,Current schedule,596.957,0,0,52.2469,0,6,2,2387.83,384.694,0,4432.86,0,0,
+independent,Independent decisions,591.163,5.79395,0.97058,33.4929,35.895,0,0,2364.65,328.481,24.3463,4229.68,0.826959,1,0.70708
+centralized,Centralized optimization,567.012,29.9448,5.01624,27.153,48.0294,0,0,2268.05,326.892,228.598,4187.16,1,1,0.94083
+cooperative,Cooperative allocation,567.012,29.9448,5.01624,27.153,48.0294,0,0,2268.05,326.892,228.598,4187.16,1,1,0.687919
+incentive,Incentive-based coordination,567.174,29.7829,4.98912,27.2858,47.7753,0,0,2268.7,326.839,227.114,4187.27,0.999566,1,0.594592

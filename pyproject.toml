@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qatar-waterwise"
+version = "1.0.0"
+description = "Explainable AI for water demand forecasting, leak detection and cooperative conservation (simulation prototype on synthetic data)."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Qatar WaterWise contributors" }]
+keywords = ["water", "forecasting", "anomaly-detection", "game-theory", "optimization", "streamlit", "fastapi"]
+dependencies = [
+    "pandas>=3.0",
+    "numpy>=2.3",
+    "scipy>=1.16",
+    "scikit-learn>=1.8",
+    "joblib>=1.5",
+    "plotly>=6.5",
+    "matplotlib>=3.10",
+    "sqlalchemy>=2.0.45",
+    "pydantic>=2.12",
+    "fastapi>=0.125",
+    "uvicorn[standard]>=0.38",
+    "streamlit>=1.52",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9", "pytest-cov>=7", "httpx2>=2.10", "ruff>=0.14"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+waterwise = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-ra -m 'not slow'"
+markers = [
+    "slow: runs the small evaluation from start to end (select with -m slow)",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["notebooks"]
+src = ["src", "app"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "NPY", "PD", "RUF"]
+ignore = [
+    "PD011",  # false positives on SQLAlchemy and dict `.values`
+    "RUF001", # allow units such as the multiplication sign in user-facing strings
+    "RUF002",
+    "RUF003",
+    "SIM108",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/waterwise/api/*" = ["B008"] # FastAPI dependencies are declared in defaults
+"app/*" = ["E501"]
+"scripts/run_evaluation.py" = ["E402"] # thread limits must be set before NumPy is imported
+"src/waterwise/evaluation/report.py" = ["E501"] # text templates
+
+[tool.coverage.run]
+source = ["waterwise"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false

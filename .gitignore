@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Generated data, databases and models (rebuild with the scripts)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# Trial runs of the evaluation
+evaluation/quick/
+
+# Local settings
+.env
+.streamlit/secrets.toml
+
+# Notebooks, editors, OS
+.ipynb_checkpoints/
+.idea/
+.vscode/
+.DS_Store

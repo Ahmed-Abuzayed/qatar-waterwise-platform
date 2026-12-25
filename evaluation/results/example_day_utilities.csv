@@ -1,0 +1,36 @@
+regime,label,player_id,player,cost_qar,gain_qar
+current,Current schedule,HTL-01,District Hotel,1277.08,0
+current,Current schedule,RES-01,Residential Tower A,680.716,0
+current,Current schedule,RES-02,Residential Tower B,493.963,0
+current,Current schedule,SCH-01,District School,230.467,0
+current,Current schedule,MAL-01,District Mall,971.436,0
+current,Current schedule,LND-01,Landscape Services,739.174,0
+current,Current schedule,OPERATOR,District operator,40.0167,0
+independent,Independent decisions,HTL-01,District Hotel,1248.08,28.999
+independent,Independent decisions,RES-01,Residential Tower A,664.215,16.5009
+independent,Independent decisions,RES-02,Residential Tower B,481.821,12.1418
+independent,Independent decisions,SCH-01,District School,223.631,6.8365
+independent,Independent decisions,MAL-01,District Mall,949.35,22.0862
+independent,Independent decisions,LND-01,Landscape Services,676.764,62.4107
+independent,Independent decisions,OPERATOR,District operator,-14.1893,54.206
+centralized,Centralized optimization,HTL-01,District Hotel,1244.87,32.2138
+centralized,Centralized optimization,RES-01,Residential Tower A,662.254,18.4617
+centralized,Centralized optimization,RES-02,Residential Tower B,480.659,13.3034
+centralized,Centralized optimization,SCH-01,District School,223.477,6.99
+centralized,Centralized optimization,MAL-01,District Mall,945.221,26.2147
+centralized,Centralized optimization,LND-01,Landscape Services,704.012,35.1621
+centralized,Centralized optimization,OPERATOR,District operator,-73.3343,113.351
+cooperative,Cooperative allocation,HTL-01,District Hotel,1243.05,34.0328
+cooperative,Cooperative allocation,RES-01,Residential Tower A,661.47,19.2457
+cooperative,Cooperative allocation,RES-02,Residential Tower B,479.764,14.1986
+cooperative,Cooperative allocation,SCH-01,District School,222.507,7.95988
+cooperative,Cooperative allocation,MAL-01,District Mall,945.634,25.8014
+cooperative,Cooperative allocation,LND-01,Landscape Services,662.786,76.3885
+cooperative,Cooperative allocation,OPERATOR,District operator,-28.0531,68.0698
+incentive,Incentive-based coordination,HTL-01,District Hotel,1240.83,36.2528
+incentive,Incentive-based coordination,RES-01,Residential Tower A,663.438,17.2777
+incentive,Incentive-based coordination,RES-02,Residential Tower B,481.326,12.6366
+incentive,Incentive-based coordination,SCH-01,District School,221.277,9.19042
+incentive,Incentive-based coordination,MAL-01,District Mall,940.827,30.6088
+incentive,Incentive-based coordination,LND-01,Landscape Services,639.567,99.6072
+incentive,Incentive-based coordination,OPERATOR,District operator,0,40.0167

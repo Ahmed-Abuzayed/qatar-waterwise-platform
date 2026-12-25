@@ -1,0 +1,5 @@
+change,true_change_pct,predicted_change_pct,mean_abs_error_pp
+3 °C hotter,2.9954,3.04436,0.0643794
+5 °C hotter,5.00554,5.07393,0.100593
+Hotel with 30% more people,6.78959,7.00854,0.21895
+20% fewer people everywhere,-11.6322,-11.7868,0.154539

@@ -1,0 +1,22 @@
+method,label,player_id,player,gain_qar,transfer_qar,stable
+proportional,Proportional to use,HTL-01,District Hotel,12.3706,9.1558,False
+proportional,Proportional to use,RES-01,Residential Tower A,6.61972,4.65892,False
+proportional,Proportional to use,RES-02,Residential Tower B,4.80371,3.64217,False
+proportional,Proportional to use,SCH-01,District School,2.20868,2.05517,False
+proportional,Proportional to use,MAL-01,District Mall,9.3386,5.21013,False
+proportional,Proportional to use,LND-01,Landscape Services,7.17429,34.4228,False
+proportional,Proportional to use,OPERATOR,District operator,-1.04144e-07,-59.145,False
+nash_bargaining,Nash bargaining,HTL-01,District Hotel,6.07366,2.85882,False
+nash_bargaining,Nash bargaining,RES-01,Residential Tower A,6.07366,4.11286,False
+nash_bargaining,Nash bargaining,RES-02,Residential Tower B,6.07366,4.91212,False
+nash_bargaining,Nash bargaining,SCH-01,District School,6.07366,5.92016,False
+nash_bargaining,Nash bargaining,MAL-01,District Mall,6.07366,1.94519,False
+nash_bargaining,Nash bargaining,LND-01,Landscape Services,6.07366,33.3222,False
+nash_bargaining,Nash bargaining,OPERATOR,District operator,6.07366,-53.0713,False
+shapley,Shapley value,HTL-01,District Hotel,5.03377,1.81892,True
+shapley,Shapley value,RES-01,Residential Tower A,2.74489,0.784086,True
+shapley,Shapley value,RES-02,Residential Tower B,2.05672,0.895172,True
+shapley,Shapley value,SCH-01,District School,1.12338,0.969879,True
+shapley,Shapley value,MAL-01,District Mall,3.71521,-0.413262,True
+shapley,Shapley value,LND-01,Landscape Services,13.9778,41.2264,True
+shapley,Shapley value,OPERATOR,District operator,13.8638,-45.2812,True

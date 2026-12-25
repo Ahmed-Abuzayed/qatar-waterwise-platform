@@ -1,0 +1,6 @@
+approach,label,days,water_reduction_pct,water_reduction_pct_low,water_reduction_pct_high,peak_reduction_pct,peak_reduction_pct_low,peak_reduction_pct_high,energy_cost_reduction_pct,energy_cost_reduction_pct_low,energy_cost_reduction_pct_high,bill_reduction_pct,bill_reduction_pct_low,bill_reduction_pct_high,total_cost_reduction_pct,total_cost_reduction_pct_low,total_cost_reduction_pct_high,disruption_qar,fairness,hours_over_limit_before,hours_over_limit_after
+independent,Independent decisions,24,1.18001,1.10127,1.25499,34.8383,28.3555,39.6932,15.7153,15.2872,16.0861,4.23964,3.86076,4.55801,6.0679,4.87423,7.27846,29.9028,0.678334,66,0
+centralized,Centralized optimization,24,4.98665,4.89883,5.06671,47.6949,43.0117,51.3913,15.0461,14.4277,15.5018,8.32673,8.05897,8.56178,6.9895,5.87075,8.13937,206.548,0.875943,66,0
+cooperative,Cooperative allocation,24,4.98665,4.89883,5.06671,47.6949,43.0117,51.3913,15.0461,14.4277,15.5018,8.32673,8.05897,8.56178,6.9895,5.87075,8.13937,206.548,0.687102,66,0
+incentive,Incentive-based coordination,24,4.99624,4.90899,5.07634,47.5363,42.8349,51.2498,15.1582,14.537,15.6191,8.33856,8.07017,8.58183,6.98649,5.86747,8.13629,207.394,0.634962,66,0
+perfect_forecast,Centralized with a perfect forecast,24,5.00439,4.95225,5.05337,48.8259,45.3535,51.7316,15.1304,14.42,15.6364,8.36194,8.10266,8.59145,7.00436,5.88827,8.15175,207.786,,66,0

@@ -1,0 +1,49 @@
+[browser]
+gatherUsageStats = false
+
+[server]
+enableStaticServing = true
+showEmailPrompt = false
+maxUploadSize = 50
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+font = "Inter, sans-serif"
+baseFontSize = 15
+headingFontSizes = ["1.75rem", "1.25rem", "1.05rem"]
+headingFontWeights = [650, 650, 650]
+metricValueFontSize = "1.7rem"
+metricValueFontWeight = 600
+baseRadius = "0.6rem"
+paddingTop = "1.5rem"
+paddingBottom = "4rem"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/inter-latin-wght-normal.woff2"
+weight = "100 900"
+style = "normal"
+
+[theme.light]
+primaryColor = "#1b67c2"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f6f8"
+textColor = "#18212b"
+borderColor = "#e2e6eb"
+
+[theme.light.sidebar]
+backgroundColor = "#f7f8fa"
+secondaryBackgroundColor = "#ebeef2"
+
+[theme.dark]
+primaryColor = "#5aa3f2"
+backgroundColor = "#14181d"
+secondaryBackgroundColor = "#1f252c"
+textColor = "#e8ecf0"
+borderColor = "#2c343d"
+
+[theme.dark.sidebar]
+backgroundColor = "#101317"
+secondaryBackgroundColor = "#1f252c"

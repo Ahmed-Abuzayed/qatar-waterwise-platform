@@ -1,0 +1,28 @@
+meter_id,zone,end_use,label,estimated_pct,true_pct,difference_pp,largest_error_pp
+MTR-HTL-GR,Guest rooms,people,"Use by people (indoor, restrooms, kitchens, hotel rooms)",97.6993,95.0092,2.69008,2.82496
+MTR-HTL-GR,Guest rooms,cleaning,Cleaning,1.54439,2.83408,-1.28969,1.53048
+MTR-HTL-GR,Guest rooms,unknown,Unknown or unmetered,0.756306,2.1567,-1.40039,1.51291
+MTR-HTL-PD,"Podium (kitchens, laundry, public areas)",people,"Use by people (indoor, restrooms, kitchens, hotel rooms)",61.6168,59.3214,2.29538,3.62818
+MTR-HTL-PD,"Podium (kitchens, laundry, public areas)",cleaning,Cleaning,14.3478,14.9104,-0.562661,1.63569
+MTR-HTL-PD,"Podium (kitchens, laundry, public areas)",cooling,Cooling-related systems,23.5392,23.0961,0.443112,1.28069
+MTR-HTL-PD,"Podium (kitchens, laundry, public areas)",unknown,Unknown or unmetered,0.496294,2.67213,-2.17584,2.4209
+MTR-IRR-Z1,Irrigation Zone 1 (hotel gardens),irrigation,Irrigation,98.577,98.5804,-0.00343031,0.135558
+MTR-IRR-Z1,Irrigation Zone 1 (hotel gardens),unknown,Unknown or unmetered,1.42299,1.41956,0.00343031,0.135558
+MTR-IRR-Z2,Irrigation Zone 2 (central park),irrigation,Irrigation,99.3248,99.3283,-0.00354236,0.192929
+MTR-IRR-Z2,Irrigation Zone 2 (central park),unknown,Unknown or unmetered,0.675246,0.671703,0.00354236,0.192929
+MTR-IRR-Z3,Irrigation Zone 3 (school sports field),irrigation,Irrigation,97.332,97.3267,0.00533806,0.136288
+MTR-IRR-Z3,Irrigation Zone 3 (school sports field),unknown,Unknown or unmetered,2.66796,2.6733,-0.00533806,0.136288
+MTR-MAL-CP,Central cooling plant,cooling,Cooling-related systems,98.5079,97.4593,1.04858,1.69812
+MTR-MAL-CP,Central cooling plant,unknown,Unknown or unmetered,1.49211,2.54069,-1.04858,1.69812
+MTR-MAL-RT,Retail and food court,people,"Use by people (indoor, restrooms, kitchens, hotel rooms)",91.981,91.015,0.966024,1.24232
+MTR-MAL-RT,Retail and food court,cleaning,Cleaning,6.52889,6.45361,0.0752871,0.109556
+MTR-MAL-RT,Retail and food court,unknown,Unknown or unmetered,1.49008,2.5314,-1.04131,1.35188
+MTR-RSA-AP,Tower A apartments,people,"Use by people (indoor, restrooms, kitchens, hotel rooms)",95.6147,97.2254,-1.61072,3.79317
+MTR-RSA-AP,Tower A apartments,cleaning,Cleaning,0.358769,0.450727,-0.0919586,0.116064
+MTR-RSA-AP,Tower A apartments,unknown,Unknown or unmetered,4.02655,2.32388,1.70267,3.885
+MTR-RSB-AP,Tower B apartments,people,"Use by people (indoor, restrooms, kitchens, hotel rooms)",98.4497,97.0268,1.42291,1.78838
+MTR-RSB-AP,Tower B apartments,cleaning,Cleaning,0.409798,0.489043,-0.0792452,0.101817
+MTR-RSB-AP,Tower B apartments,unknown,Unknown or unmetered,1.1405,2.48416,-1.34366,1.70272
+MTR-SCH-BL,School block,people,"Use by people (indoor, restrooms, kitchens, hotel rooms)",77.671,79.1188,-1.44789,2.93065
+MTR-SCH-BL,School block,cleaning,Cleaning,4.55466,4.62559,-0.0709361,0.170353
+MTR-SCH-BL,School block,unknown,Unknown or unmetered,17.7744,16.2556,1.51882,2.94523

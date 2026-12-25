@@ -1,0 +1,7 @@
+scope,horizon,nominal_pct,coverage_pct,mean_width_pct_of_use,hours
+meter,hour,90,88.7281,28.815,51899
+district,hour,90,90.4378,17.3908,5208
+meter,day,90,87.5913,41.034,51899
+district,day,90,90.4186,25.7985,5208
+meter,week,90,86.7897,49.5416,51899
+district,week,90,89.0361,33.7368,5208
