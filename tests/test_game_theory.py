@@ -7,6 +7,7 @@ import pytest
 
 from tests.helpers import make_problem, make_task
 from waterwise.game_theory import CENTRALIZED, COOPERATIVE, CURRENT, INCENTIVE, INDEPENDENT, REGIMES
+from waterwise.game_theory.analysis import _percent
 from waterwise.game_theory.cooperative import (
     CooperativeGame,
     build_game,
@@ -161,6 +162,10 @@ def test_optimized_plan_has_less_regret_than_doing_nothing(analysis) -> None:
 def test_findings_are_written_in_words(analysis) -> None:
     assert len(analysis.findings) >= 3
     assert all(line.endswith(".") for line in analysis.findings)
+
+
+def test_almost_everything_is_not_written_as_everything() -> None:
+    assert [_percent(x) for x in (0.834, 0.9949, 0.9996, 0.99994, 1.0)] == ["83%", "99%", "99.96%", "99.99%", "100%"]
 
 
 def test_unreachable_target_is_reported(service) -> None:

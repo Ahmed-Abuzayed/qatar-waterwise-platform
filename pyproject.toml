@@ -24,7 +24,7 @@ dependencies = [
     "pydantic>=2.12",
     "fastapi>=0.125",
     "uvicorn[standard]>=0.38",
-    "streamlit>=1.52",
+    "streamlit>=1.69",
 ]
 
 [project.optional-dependencies]

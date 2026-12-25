@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
+from scripts import initialize_database as script
 
 from tests.conftest import SMALL_CONFIG
 from waterwise.anomaly_detection import CONFIRMED_LEAK, POSSIBLE_LEAK
@@ -27,6 +28,22 @@ def test_saved_models_are_reused(service: WaterWise, monkeypatch) -> None:
     assert again.artifacts.dataset_id == service.artifacts.dataset_id
     first, second = service.analyze(), again.analyze()
     assert first.result.price_of_anarchy == pytest.approx(second.result.price_of_anarchy)
+
+
+def test_command_can_keep_an_existing_database(service: WaterWise, tmp_path, monkeypatch) -> None:
+    """The containers use this option, so that a restart does not delete recorded inspections."""
+    built: list[Settings] = []
+    monkeypatch.setattr(script, "initialize_database", built.append)
+    monkeypatch.setattr(script, "get_settings", lambda: service.settings)
+    script.main(["--if-missing"])
+    assert not built
+    script.main([])
+    assert built == [service.settings]
+
+    empty = Settings(data_dir=tmp_path, database_url=f"sqlite:///{tmp_path / 'new.db'}")
+    monkeypatch.setattr(script, "get_settings", lambda: empty)
+    script.main(["--if-missing"])
+    assert built == [service.settings, empty]
 
 
 def test_missing_database_gives_instructions(tmp_path) -> None:

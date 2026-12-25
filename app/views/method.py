@@ -50,7 +50,7 @@ METHODS = [
         "Statistical model",
         "Updated every hour with Bayes' rule, mainly from the quiet hours between 01:00 and 05:00.",
     ),
-    ("Coordinated plan", "Exact for this model", "The costs form a bowl-shaped problem with one best solution. The result is within 0.0001 QAR of it."),
+    ("Coordinated plan", "Exact for this model", "The costs form a bowl-shaped problem with one best solution. The result is within 0.001 QAR per day of it."),
     ("Independent decisions", "Exact for this model", "The Nash equilibrium. It is unique, because all owners share one potential function."),
     ("Fair shares", "Exact for this model", "The Shapley value uses all 128 possible groups of the seven players."),
     ("Incentives", "Heuristic", "An hourly charge that follows the network cost, and the best saving bonus from a small grid."),

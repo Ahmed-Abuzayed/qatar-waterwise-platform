@@ -303,6 +303,12 @@ def _names(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
+def _percent(share: float) -> str:
+    """Share as text. A value just below 100% is not rounded up to it."""
+    value = 100 * share
+    return f"{value:.0f}%" if value < 99.5 or value >= 99.995 else f"{min(value, 99.99):.2f}%"
+
+
 def describe(analysis: DistrictAnalysis) -> list[str]:
     """Explain the result in plain language. Every number comes from the analysis."""
     result = analysis.result
@@ -322,7 +328,7 @@ def describe(analysis: DistrictAnalysis) -> list[str]:
         return lines
     lines.append(
         f"If every building optimizes for itself, the peak falls to {alone.peak:.1f} m3 per hour and the "
-        f"district reaches {100 * share:.0f}% of the possible improvement."
+        f"district reaches {_percent(share)} of the possible improvement."
     )
     gain = result.cooperative_gain
     if gain <= SMALL_QAR:
@@ -370,7 +376,7 @@ def describe(analysis: DistrictAnalysis) -> list[str]:
         lines.append("None of the three sharing rules is fully stable here, so an agreement would need more talks.")
     incentive = result.achieved_share(INCENTIVE)
     lines.append(
-        f"One published hourly charge with a saving bonus reaches {100 * incentive:.0f}% of the possible "
+        f"One published hourly charge with a saving bonus reaches {_percent(incentive)} of the possible "
         f"improvement without anybody controlling the buildings."
     )
     worse = [

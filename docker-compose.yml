@@ -1,0 +1,49 @@
+# Start:           docker compose up --build
+# Dashboard:       http://localhost:8501
+# API:             http://localhost:8000/docs
+# Stop:            docker compose down          (keeps the data)
+# Start over:      docker compose down -v       (deletes the generated data)
+#
+# The prototype has no login. That is why the ports are only open on this computer.
+
+x-app: &app
+  build: .
+  image: qatar-waterwise
+  volumes:
+    - data:/app/data
+
+services:
+  # Creates the simulated data, the database and the models on the first start. Takes about a minute.
+  setup:
+    <<: *app
+    command: ["python", "scripts/initialize_database.py", "--if-missing"]
+
+  dashboard:
+    <<: *app
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8501:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+
+  api:
+    <<: *app
+    command: ["uvicorn", "src.waterwise.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+
+volumes:
+  data:

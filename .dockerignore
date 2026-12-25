@@ -1,0 +1,30 @@
+# Version control and local environments
+.git
+.venv
+venv
+
+# Caches and build output
+**/__pycache__
+**/*.egg-info
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.coverage
+htmlcov
+build
+dist
+
+# Local settings must never end up in an image
+.env
+.streamlit/secrets.toml
+
+# Generated data (the setup service creates it) and trial runs
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+evaluation/quick
+
+# Not needed at run time
+docs/images
+notebooks

@@ -168,6 +168,10 @@ STYLE = """
 [data-testid="stCardLabel"] [data-testid="stMarkdownContainer"], [data-testid="stCardLabel"] p { line-height: 1.45; }
 [data-testid="stMetricLabel"] p { font-size: 0.86rem; }
 [data-testid="stTable"] [data-testid="stMarkdownContainer"] { max-width: none; }
+/* White text on the lighter blue of the dark theme would be hard to read. */
+[data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primary"]:is(:hover, :focus, :active) {
+  color: light-dark(#ffffff, #0b1016);
+}
 /* Cards stack as soon as the content area, not the window, gets too narrow for two of them. */
 .stMainBlockContainer { container-type: inline-size; }
 @container (max-width: 760px) {
