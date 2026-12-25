@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+from collections.abc import Sequence
 
 import numpy as np
 import pandas as pd
@@ -51,20 +52,21 @@ def write_samples(readings: pd.DataFrame, folder) -> None:
     messy.to_csv(folder / "upload_messy.csv", index=False)
 
 
-def main() -> None:
+def main(argv: Sequence[str] | None = None) -> None:
     """Command-line entry point."""
     settings = get_settings()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seed", type=int, default=settings.seed, help="random seed (default: %(default)s)")
     parser.add_argument("--days", type=int, default=DEFAULT_DAYS, help="simulated days (default: %(default)s)")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     configure_logging()
     logger.info(SYNTHETIC_DATA_NOTICE)
     dataset = generate_dataset(SimulationConfig(seed=args.seed, days=args.days))
     _, report = validate_readings(dataset.readings)
     paths = save_dataset(dataset, settings.raw_dir)
-    if args.days >= DEFAULT_DAYS:
+    if args.seed == SimulationConfig.seed and args.days == DEFAULT_DAYS:
+        # The examples are part of the repository. Another dataset must not change them.
         write_samples(dataset.readings, settings.sample_dir)
 
     readings = dataset.readings

@@ -21,7 +21,7 @@ python scripts/run_evaluation.py
 
 | Step | Writes | Time* |
 |---|---|---:|
-| Generate data | `data/raw`, `data/sample` | 2 s |
+| Generate data | `data/raw`, `data/sample` (always the same files) | 2 s |
 | Create database | `data/processed` | 45-60 s |
 | Run evaluation | `evaluation/results`, `evaluation/charts`, `docs/evaluation_report.md`, the result table in `README.md` and in `docs/final_status.md` | 4-5 min |
 
@@ -65,7 +65,8 @@ WATERWISE_SEED=7 python scripts/generate_demo_data.py
 WATERWISE_SEED=7 python scripts/initialize_database.py
 ```
 
-The planned problems stay the same, but weather, occupancy and random variation change. The published results still belong to seed 42.
+The planned problems stay the same, but weather, occupancy and random variation change. The published results and the example files in `data/sample`
+still belong to seed 42.
 
 ## Notebook
 

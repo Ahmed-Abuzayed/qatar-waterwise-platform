@@ -5,11 +5,12 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
+from scripts import generate_demo_data
 from scripts import initialize_database as script
 
 from tests.conftest import SMALL_CONFIG
 from waterwise.anomaly_detection import CONFIRMED_LEAK, POSSIBLE_LEAK
-from waterwise.config import Settings
+from waterwise.config import PROJECT_ROOT, Settings
 from waterwise.database import DatabaseNotReadyError, queries, results
 from waterwise.optimization.scenario import Scenario
 from waterwise.pipeline import initialize_database
@@ -44,6 +45,21 @@ def test_command_can_keep_an_existing_database(service: WaterWise, tmp_path, mon
     monkeypatch.setattr(script, "get_settings", lambda: empty)
     script.main(["--if-missing"])
     assert built == [service.settings, empty]
+
+
+def test_another_seed_does_not_change_the_example_files(tmp_path, monkeypatch) -> None:
+    """The examples for the upload page are part of the repository and come from the default dataset."""
+    monkeypatch.setattr(generate_demo_data, "get_settings", lambda: Settings(data_dir=tmp_path))
+    generate_demo_data.main(["--seed", "7"])
+    assert (tmp_path / "raw" / "readings.csv").is_file()
+    assert not (tmp_path / "sample").exists()
+
+    generate_demo_data.main([])
+    new, committed = (
+        pd.read_csv(folder / "upload_example.csv") for folder in (tmp_path / "sample", PROJECT_ROOT / "data" / "sample")
+    )
+    # Other processors may round a few readings to the next 10 liters.
+    pd.testing.assert_frame_equal(new, committed, rtol=0, atol=10)
 
 
 def test_missing_database_gives_instructions(tmp_path) -> None:
