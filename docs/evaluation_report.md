@@ -384,15 +384,15 @@ The demonstration day with other assumptions:
 
 | Assumption | Price of anarchy | Cooperative gain (QAR) | Reached alone | Reached with incentives | Peak cut alone | Peak cut together | Shapley stable |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| As assumed | 1.010 | 43 | 83% | 100% | 36% | 48% | yes |
-| Network cost halved | 1.009 | 37 | 82% | 100% | 33% | 44% | yes |
-| Network cost doubled | 1.011 | 48 | 86% | 100% | 40% | 48% | yes |
-| Network cost five times higher | 1.016 | 85 | 88% | 100% | 46% | 49% | yes |
-| Moving work costs twice as much | 1.010 | 41 | 82% | 100% | 34% | 47% | yes |
-| No flexible storage tanks | 1.008 | 35 | 85% | 100% | 31% | 32% | yes |
-| Shared limit of 30 m3 per hour | 1.015 | 64 | 93% | 100% | 36% | 48% | yes |
-| Shared limit of 25 m3 per hour | 1.057 | 238 | 83% | 100% | 36% | 48% | no |
-| No conservation target | 1.002 | 9 | 95% | 100% | 36% | 46% | yes |
+| As assumed | 1.010 | 43 | 83% | 99.96% | 36% | 48% | yes |
+| Network cost halved | 1.009 | 37 | 82% | 99.98% | 33% | 44% | yes |
+| Network cost doubled | 1.011 | 48 | 86% | 99.94% | 40% | 48% | yes |
+| Network cost five times higher | 1.016 | 85 | 88% | 99.93% | 46% | 49% | yes |
+| Moving work costs twice as much | 1.010 | 41 | 82% | 99.98% | 34% | 47% | yes |
+| No flexible storage tanks | 1.008 | 35 | 85% | 99.99% | 31% | 32% | yes |
+| Shared limit of 30 m3 per hour | 1.015 | 64 | 93% | 99.99% | 36% | 48% | yes |
+| Shared limit of 25 m3 per hour | 1.057 | 238 | 83% | 99.99% | 36% | 48% | no |
+| No conservation target | 1.002 | 9 | 95% | 99.95% | 36% | 46% | yes |
 
 The price of anarchy stays between 1.002 ("No conservation target") and 1.057 ("Shared limit of 25 m3 per hour"). With "Shared limit of 25 m3 per hour" not even the Shapley value is stable: some group of players would do better on its own, so a voluntary agreement could fail.
 

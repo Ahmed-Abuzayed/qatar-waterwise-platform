@@ -1,0 +1,2 @@
+# The charts inside the notebook would otherwise count as code in the language statistics of GitHub.
+*.ipynb linguist-documentation

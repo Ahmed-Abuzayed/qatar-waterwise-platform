@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import json
 import logging
 from pathlib import Path
 from typing import BinaryIO
@@ -18,6 +19,7 @@ logger = logging.getLogger(__name__)
 READINGS_FILE = "readings.csv"
 EVENTS_FILE = "ground_truth_events.csv"
 COMPONENTS_FILE = "ground_truth_components.csv"
+SIMULATION_FILE = "simulation.json"
 
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
@@ -29,11 +31,21 @@ def save_dataset(dataset: SimulatedDataset, folder: Path) -> dict[str, Path]:
         "readings": folder / READINGS_FILE,
         "events": folder / EVENTS_FILE,
         "components": folder / COMPONENTS_FILE,
+        "simulation": folder / SIMULATION_FILE,
     }
     dataset.readings.to_csv(paths["readings"], index=False)
     dataset.events.to_csv(paths["events"], index=False)
     dataset.components.to_csv(paths["components"], index=False)
+    config = dataset.config
+    about = {"start": config.start, "days": config.days, "seed": config.seed, "events": config.event_mode}
+    paths["simulation"].write_text(json.dumps(about, indent=2) + "\n", encoding="utf-8")
     return paths
+
+
+def simulation_seed(folder: Path) -> str:
+    """Seed of the simulation that wrote the files in ``folder``, or ``unknown``."""
+    path = folder / SIMULATION_FILE
+    return str(json.loads(path.read_text(encoding="utf-8"))["seed"]) if path.is_file() else "unknown"
 
 
 def load_readings_csv(path: Path) -> pd.DataFrame:

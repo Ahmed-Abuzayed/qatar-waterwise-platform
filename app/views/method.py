@@ -273,7 +273,7 @@ with model_tab:
         st.caption(
             f"On average {number(explanations['mean_abs_error_pp'], 1)} percentage points off, at most "
             f"{number(explanations['max_abs_error_pp'], 1)}. The split of use by people into rooms, restrooms and kitchens is an "
-            "assumption and cannot be tested."
+            "assumption and was not tested."
         )
     with right, st.card("What-if questions", caption="Change of the daily use", key="card-whatif"):
         changes = tables["what_if"]

@@ -14,7 +14,8 @@ import pandas as pd
 LATITUDE = 25.3
 
 #: Assumed crop coefficient of warm-season turf. Brown et al. (2001) report 0.78 to 0.83 for bermudagrass in a
-#: desert climate (Tucson, Arizona, June to September).
+#: desert climate (Arizona, June to September). Their values belong to another reference equation, so using them
+#: here is an approximation.
 TURF_COEFFICIENT = 0.80
 
 #: Assumed extra water for uneven sprinkler coverage.

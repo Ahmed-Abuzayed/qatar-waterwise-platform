@@ -102,7 +102,10 @@ def test_forecast(client: TestClient, horizon: str, points: int) -> None:
     body = client.post("/forecast", json={"horizon": horizon}).json()
     assert len(body["points"]) == points
     assert all(p["lower_l"] <= p["predicted_l"] <= p["upper_l"] for p in body["points"])
-    assert body["total_predicted_m3"] == pytest.approx(sum(p["predicted_l"] for p in body["points"]) / 1000)
+    total = sum(p["predicted_l"] for p in body["points"]) / 1000
+    assert body["total_predicted_m3"] == pytest.approx(total, rel=1e-4)
+    # Estimates are sent with at most six significant digits.
+    assert all(len(f"{p['predicted_l']}".replace(".", "").strip("0")) <= 6 for p in body["points"])
 
 
 @pytest.mark.parametrize(
@@ -184,8 +187,8 @@ def test_game_theory(client: TestClient) -> None:
     assert body["equilibrium_deviation_bound_qar"] < 0.01
     assert {u["player_id"] for u in body["utilities"]} == {"HTL-01", "LND-01", "OPERATOR"}
     for allocation in body["allocations"]:
-        assert sum(allocation["transfers_qar"].values()) == pytest.approx(0.0, abs=1e-6)
-        assert sum(allocation["gains_qar"].values()) == pytest.approx(body["cooperative_gain_qar"], abs=1e-6)
+        assert sum(allocation["transfers_qar"].values()) == pytest.approx(0.0, abs=1e-3)
+        assert sum(allocation["gains_qar"].values()) == pytest.approx(body["cooperative_gain_qar"], abs=1e-3)
 
 
 @pytest.mark.parametrize(

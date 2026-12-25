@@ -5,13 +5,21 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, model_validator
 
 from ..data.district import DEFAULT_PEAK_LIMIT_M3H
 from ..optimization.scenario import Scenario
 
 BuildingId = Literal["HTL-01", "RES-01", "RES-02", "SCH-01", "MAL-01", "LND-01"]
 Classification = Literal["confirmed_leak", "possible_leak", "operational_fault", "sensor_anomaly", "explainable_usage"]
+
+
+def _readable(value: float) -> float:
+    """Six significant digits are plenty for estimates. Rounding noise such as -7e-15 becomes zero."""
+    return float(f"{round(value, 6):.6g}") + 0.0
+
+
+Number = Annotated[float, PlainSerializer(_readable, return_type=float)]
 
 
 class Health(BaseModel):
@@ -112,9 +120,9 @@ class ForecastPoint(BaseModel):
     """Forecast for one hour in liters."""
 
     target_time: datetime
-    predicted_l: float
-    lower_l: float
-    upper_l: float
+    predicted_l: Number
+    lower_l: Number
+    upper_l: Number
 
 
 class ForecastResponse(BaseModel):
@@ -125,8 +133,8 @@ class ForecastResponse(BaseModel):
     scope_id: str | None
     model: str
     origin_time: datetime
-    interval_level: float
-    total_predicted_m3: float
+    interval_level: Number
+    total_predicted_m3: Number
     points: list[ForecastPoint]
 
 
@@ -190,9 +198,9 @@ class AnomalyOut(BaseModel):
     start_time: datetime
     detected_at: datetime
     end_time: datetime
-    duration_h: float
-    abnormal_l_per_day: float
-    leak_probability: float | None = Field(description="Only for leaks. Estimated by a Bayesian filter.")
+    duration_h: Number
+    abnormal_l_per_day: Number
+    leak_probability: Number | None = Field(description="Only for leaks. Estimated by a Bayesian filter.")
     confidence: str
     methods: list[str]
     title: str
@@ -250,11 +258,11 @@ class RecommendationOut(BaseModel):
     building_id: str
     zone_id: str | None
     anomaly_id: str | None
-    water_saving_l_per_day: float
-    cost_saving_qar_per_day: float
-    peak_reduction_lph: float
-    implementation_cost_qar: float
-    payback_days: float | None
+    water_saving_l_per_day: Number
+    cost_saving_qar_per_day: Number
+    peak_reduction_lph: Number
+    implementation_cost_qar: Number
+    payback_days: Number | None
     disruption: str
     confidence: str
     reason: str
@@ -278,19 +286,19 @@ class RegimeOut(BaseModel):
 
     regime: str
     label: str
-    water_m3: float
-    water_saved_pct: float
-    peak_m3h: float
-    peak_reduction_pct: float
+    water_m3: Number
+    water_saved_pct: Number
+    peak_m3h: Number
+    peak_reduction_pct: Number
     peak_hour: int
     hours_over_limit: int
-    energy_kwh: float
-    energy_cost_qar: float
-    disruption_qar: float
-    total_cost_qar: float
-    improvement_share: float = Field(description="Part of the possible improvement over the current schedule.")
-    limit_kept_share: float = Field(description="Share of sampled days on which the load stays within the limit.")
-    fairness: float | None = Field(
+    energy_kwh: Number
+    energy_cost_qar: Number
+    disruption_qar: Number
+    total_cost_qar: Number
+    improvement_share: Number = Field(description="Part of the possible improvement over the current schedule.")
+    limit_kept_share: Number = Field(description="Share of sampled days on which the load stays within the limit.")
+    fairness: Number | None = Field(
         description="Jain's index of the buildings' relative gains (1 = equal). Null for the current schedule."
     )
 
@@ -301,8 +309,8 @@ class TaskSchedule(BaseModel):
     task_id: str
     building_id: str
     task: str
-    current_m3h: list[float]
-    proposed_m3h: list[float]
+    current_m3h: list[Number]
+    proposed_m3h: list[Number]
 
 
 class OptimizeResponse(BaseModel):
@@ -311,12 +319,12 @@ class OptimizeResponse(BaseModel):
     date: datetime
     before: RegimeOut
     after: RegimeOut
-    target_pct: float
+    target_pct: Number
     target_reached: bool
-    largest_possible_saving_pct: float
+    largest_possible_saving_pct: Number
     confidence: str
-    load_before_m3h: list[float]
-    load_after_m3h: list[float]
+    load_before_m3h: list[Number]
+    load_after_m3h: list[Number]
     schedule: list[TaskSchedule]
     findings: list[str]
     notice: str
@@ -328,8 +336,8 @@ class UtilityOut(BaseModel):
     regime: str
     player_id: str
     player: str
-    cost_qar: float
-    gain_qar: float
+    cost_qar: Number
+    gain_qar: Number
 
 
 class AllocationOut(BaseModel):
@@ -338,17 +346,17 @@ class AllocationOut(BaseModel):
     method: str
     label: str
     stable: bool
-    largest_group_gain_from_leaving_qar: float
-    gains_qar: dict[str, float]
-    transfers_qar: dict[str, float]
+    largest_group_gain_from_leaving_qar: Number
+    gains_qar: dict[str, Number]
+    transfers_qar: dict[str, Number]
 
 
 class RegretOut(BaseModel):
     """Regret of a plan in every scenario in QAR per day."""
 
     plan: str
-    regret_qar: dict[str, float]
-    worst_regret_qar: float
+    regret_qar: dict[str, Number]
+    worst_regret_qar: Number
     chosen: bool
 
 
@@ -356,9 +364,9 @@ class GameResponse(BaseModel):
     """Game-theory analysis of one simulated day."""
 
     date: datetime
-    price_of_anarchy: float
-    cooperative_gain_qar: float
-    equilibrium_deviation_bound_qar: float = Field(
+    price_of_anarchy: Number
+    cooperative_gain_qar: Number
+    equilibrium_deviation_bound_qar: Number = Field(
         description="No building can gain more than this by changing only its own schedule."
     )
     superadditive: bool
@@ -391,7 +399,7 @@ class MetricOut(BaseModel):
     component: str
     subject: str
     metric: str
-    value: float | None
+    value: Number | None
 
 
 class EvaluateResponse(BaseModel):

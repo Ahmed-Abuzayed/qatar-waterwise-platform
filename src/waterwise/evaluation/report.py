@@ -689,7 +689,7 @@ def _game(r: SavedResults) -> str:
             f"{row.price_of_anarchy:.3f}",
             f"{row.cooperative_gain_qar:.0f}",
             _pct(row.independent_share_pct, 0),
-            _pct(row.incentive_share_pct, 0),
+            _pct(row.incentive_share_pct, 2),
             _pct(row.independent_peak_reduction_pct, 0),
             _pct(row.central_peak_reduction_pct, 0),
             "yes" if row.shapley_stable else "no",
@@ -902,7 +902,7 @@ def _water_problems(r: SavedResults) -> int:
 
 
 def write_documents(results: SavedResults, root: Path) -> list[Path]:
-    """Write the report and refresh the result blocks of the README and the portfolio texts."""
+    """Write the evaluation report and refresh the result block of the README."""
     report = root / "docs" / "evaluation_report.md"
     report.write_text(build_report(results), encoding="utf-8")
     written = [report]

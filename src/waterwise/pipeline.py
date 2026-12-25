@@ -18,7 +18,7 @@ from .data import (
     save_dataset,
     validate_readings,
 )
-from .data.io import EVENTS_FILE, READINGS_FILE, split_by_meter
+from .data.io import EVENTS_FILE, READINGS_FILE, simulation_seed, split_by_meter
 from .database import create_schema, get_engine, results, seed, session_scope
 from .forecasting.features import HORIZONS
 from .forecasting.intervals import DEFAULT_LEVEL
@@ -79,7 +79,7 @@ def initialize_database(
             session,
             label=DATASET_LABEL,
             dataset_id=dataset_id,
-            seed=str(settings.seed),
+            seed=simulation_seed(settings.raw_dir),
             rows=str(report.rows_out),
             status="loading",
         )

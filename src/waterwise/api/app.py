@@ -285,15 +285,15 @@ def _add_routes(app: FastAPI) -> None:
             target_reached=analysis.result.target.feasible,
             largest_possible_saving_pct=analysis.result.target.possible_pct,
             confidence=analysis.plan_confidence,
-            load_before_m3h=_rounded(analysis.result[CURRENT].load),
-            load_after_m3h=_rounded(analysis.result[CENTRALIZED].load),
+            load_before_m3h=analysis.result[CURRENT].load.tolist(),
+            load_after_m3h=analysis.result[CENTRALIZED].load.tolist(),
             schedule=[
                 s.TaskSchedule(
                     task_id=task.task_id,
                     building_id=task.owner,
                     task=task.label,
-                    current_m3h=_rounded(task.current),
-                    proposed_m3h=_rounded(plan.x[k]),
+                    current_m3h=task.current.tolist(),
+                    proposed_m3h=plan.x[k].tolist(),
                 )
                 for k, task in enumerate(problem.tasks)
             ],
@@ -371,10 +371,6 @@ def _records(frame: pd.DataFrame) -> list[dict[str, Any]]:
         {k: None if isinstance(v, float) and not np.isfinite(v) else v for k, v in row.items()}
         for row in frame.to_dict("records")
     ]
-
-
-def _rounded(values: np.ndarray) -> list[float]:
-    return [round(float(v), 4) for v in values]
 
 
 def _naive(value: datetime | None) -> datetime | None:

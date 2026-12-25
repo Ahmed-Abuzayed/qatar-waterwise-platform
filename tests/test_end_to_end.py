@@ -55,10 +55,11 @@ def test_missing_database_gives_instructions(tmp_path) -> None:
 
 def test_whole_story_on_a_fresh_installation(tmp_path) -> None:
     """Data, detection, inspection, recommendation and optimization on one new database."""
-    settings = Settings(data_dir=tmp_path, database_url=f"sqlite:///{tmp_path / 'story.db'}", seed=11)
+    settings = Settings(data_dir=tmp_path, database_url=f"sqlite:///{tmp_path / 'story.db'}", seed=5)
     messages: list[str] = []
     service = initialize_database(settings, simulation=SMALL_CONFIG, progress=lambda text, _: messages.append(text))
     assert messages[-1] == "Database ready"
+    assert service.info["seed"] == str(SMALL_CONFIG.seed) != str(settings.seed)
 
     # Alerts are stored exactly as they were detected, apart from the one simulated inspection.
     stored = queries.load_anomalies(service.engine)

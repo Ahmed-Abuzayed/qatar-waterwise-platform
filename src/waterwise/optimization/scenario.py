@@ -73,7 +73,7 @@ CLEANING_FLEXIBILITY: dict[str, Flexibility] = {
 }
 
 #: Share of daily indoor use that passes through a storage tank whose refill time can be chosen.
-#: A tank that holds this volume can follow any refill plan that repeats every day (see the methodology).
+#: A tank that holds this volume can follow any refill plan that repeats every day (see docs/mathematical_model.md).
 TANK_SHARE: dict[str, float] = {
     "hotel": 0.25,
     "residential": 0.30,

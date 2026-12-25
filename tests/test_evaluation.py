@@ -18,6 +18,7 @@ from waterwise.evaluation.runner import QUICK_PLAN, database_rows, run_evaluatio
 from waterwise.evaluation.saved import SavedResults
 from waterwise.forecasting.features import HORIZONS
 from waterwise.forecasting.models import BLEND, BOOSTING, LINEAR, SEASONAL_NAIVE
+from waterwise.game_theory import CENTRALIZED, INDEPENDENT
 from waterwise.optimization.problem import current_plan, evaluate
 from waterwise.optimization.scenario import TANK
 from waterwise.optimization.solver import central, solve
@@ -221,6 +222,30 @@ def test_report_wording_follows_the_numbers(published: SavedResults) -> None:
     assert "The combination has the highest F1 score." in build_report(better)
     worse = replace(published, tables={**published.tables, "detection_approaches": best.assign(f1=1.0 - best["f1"])})
     assert "does not have the highest F1 score" in build_report(worse)
+
+
+def test_portfolio_numbers_match_the_results(published: SavedResults) -> None:
+    """The texts are written by hand, so every percentage in them is compared with the published results."""
+    forecast, detection, coordination = (published.summary[k] for k in ("forecasting", "detection", "coordination"))
+    day, effects = forecast["district_day"], coordination["effects"]
+    results = {
+        f"{day['wape']:.1f}%",
+        f"{day['naive_wape']:.1f}%",
+        f"{100 * detection['recall']:.0f}%",
+        f"{100 * detection['precision']:.0f}%",
+        f"{100 * (coordination['price_of_anarchy_mean'] - 1):.1f}%",
+    }
+    peaks = {f"{effects[k]['peak_reduction_pct']:.0f}%" for k in (CENTRALIZED, INDEPENDENT)}
+    water = {f"{effects[CENTRALIZED]['water_reduction_pct']:.0f}%"}
+
+    portfolio = (PROJECT_ROOT / "docs" / "portfolio.md").read_text(encoding="utf-8")
+    assert set(re.findall(r"\d+(?:\.\d+)?%", portfolio)) == results | peaks | water
+    assert portfolio.count(f"{detection['events']} ") == 2
+    assert f"{forecast['test_weeks']}-week" in portfolio
+
+    demo = (PROJECT_ROOT / "docs" / "demo_script.md").read_text(encoding="utf-8")
+    assert all(number in demo for number in results)
+    assert f"{coordination['price_of_anarchy_mean']:.3f}" in demo
 
 
 def test_all_charts_can_be_drawn(published: SavedResults, tmp_path) -> None:
